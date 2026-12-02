@@ -284,7 +284,17 @@
       });
       results.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; results.hidden = true; input.value = ''; if (mkById[b.dataset.id]) focusMk(b.dataset.id, true); else focusId(b.dataset.id, true); });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = results.querySelector('button'); if (b) b.click(); } if (e.key === 'Escape') { input.value = ''; results.hidden = true; } });
-      function fromHash(h) { h = (h || '').replace(/^#/, ''); if (byId[h]) setTimeout(function () { focusId(h); }, 250); else if (mkById[h]) setTimeout(function () { focusMk(h); }, 250); }
+      function showCats(ids) {
+        var cs = X.cats.filter(function (c) { return ids.indexOf(c.id) >= 0 && c.n; }); if (!cs.length) return;
+        X.cats.forEach(function (c) { catOn[c.id] = false; }); focusCats = {};
+        cs.forEach(function (c) { catOn[c.id] = true; focusCats[c.id] = 1; });
+        state.lmOn = !!catOn.waink_landmarks; refresh();
+        var pts = []; cs.forEach(function (c) { (byCat[c.id] || []).forEach(function (m) { pts.push(ll(m)); }); });
+        if (c0(cs, 'waink_landmarks')) data.markers.forEach(function (m) { pts.push(layers[m.id].getLatLng()); });
+        if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.08), { animate: false, maxZoom: 4 });
+      }
+      function c0(cs, id) { return cs.some(function (c) { return c.id === id; }); }
+      function fromHash(h) { h = decodeURIComponent((h || '').replace(/^#/, '')); if (/^show=[a-z0-9_,]+$/.test(h)) { var ids = h.slice(5).split(','); setTimeout(function () { showCats(ids); }, 250); return; } if (byId[h]) setTimeout(function () { focusId(h); }, 250); else if (mkById[h]) setTimeout(function () { focusMk(h); }, 250); }
       window.addEventListener('hashchange', function () { fromHash(location.hash); });
       window.addEventListener('message', function (e) {
         if (!e.data || typeof e.data !== 'object') return;
@@ -293,7 +303,8 @@
       });
       // every other place on the map: in-game style blips, filtered by category, drawn only where you're looking
       var DENSE = { bus: 3, atms: 3, towables: 3, chargers: 3, street_food: 2, safes: 2, bars: 2, convenience: 2, cafes: 2 };
-      function minZ(c) { return c.id in DENSE ? DENSE[c.id] : c.n >= 150 ? 2 : c.n >= 25 ? 1 : c.n >= 8 ? 0 : -1; }
+      var focusCats = {};
+      function minZ(c) { return focusCats[c.id] ? -1 : c.id in DENSE ? DENSE[c.id] : c.n >= 150 ? 2 : c.n >= 25 ? 1 : c.n >= 8 ? 0 : -1; }
       var catStore = store('nlm-cats-' + data.map, null), catOn = catStore.get();
       if (!catOn) { catOn = {}; X.cats.forEach(function (c) { catOn[c.id] = ['bus', 'atms', 'towables', 'chargers', 'street_food', 'encounters'].indexOf(c.id) < 0; }); }
       catOn.waink_landmarks = catOn.waink_landmarks !== false; state.lmOn = catOn.waink_landmarks;
@@ -373,7 +384,7 @@
         if (b.dataset.act === 'hidefound') state.hideFound = !state.hideFound;
         if (b.dataset.cat) catOn[b.dataset.cat] = !catOn[b.dataset.cat];
         if (b.dataset.grp) { var cs = X.cats.filter(function (c) { return c.group === b.dataset.grp && c.n; }), all = cs.every(function (c) { return catOn[c.id]; }); cs.forEach(function (c) { catOn[c.id] = !all; }); }
-        if (b.dataset.all) X.cats.forEach(function (c) { catOn[c.id] = b.dataset.all === '1'; });
+        if (b.dataset.all) X.cats.forEach(function (c) { catOn[c.id] = b.dataset.all === '1'; }); focusCats = {};
         state.lmOn = catOn.waink_landmarks !== false; catStore.set(catOn); refresh();
       });
       function focusMk(id, closeSide) {
