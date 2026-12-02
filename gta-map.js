@@ -1,0 +1,332 @@
+/* NLM GTA 6 checklist map. <div class="nlm-map" data-gta="gta-6/leonida/"></div> plus leaflet.js and map.css */
+(function () {
+  'use strict';
+  var REGIONS = ['Vice City', 'Vice-Dale County', 'Kelly County', 'Lummox County', 'Leonard County', 'Mariana County'];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function store(key, fallback) {
+    var mem = fallback;
+    return {
+      get: function () { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : mem; } catch (e) { return mem; } },
+      set: function (v) { mem = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+    };
+  }
+  // WAiNK blip as it shows on the in-game map: dark disc, white eight-point burst
+  var BLIP = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" class="bg"/><g class="burst">' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return '<path d="M16 16 L14.4 10 Q16 4.6 17.6 10 Z" transform="rotate(' + a + ' 16 16)"/>'; }).join('') + '</g></svg>';
+  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function init(root) {
+    var base = root.getAttribute('data-gta') || '';
+    root.innerHTML =
+      '<aside class="nlm-side">' +
+        '<div class="nlm-top"><div class="nlm-title"><b>Loading map…</b></div><button class="nlm-btn nlm-toggle" type="button" aria-expanded="true">Menu</button></div>' +
+        '<div class="nlm-search"><input type="search" placeholder="Search shops, collectibles, landmarks" aria-label="Search the map" autocomplete="off"><ul class="nlm-results" hidden aria-live="polite"></ul></div>' +
+        '<div class="nlm-progress"><div class="nlm-bar"><i></i></div><span></span></div>' +
+        '<div class="nlm-tabs" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
+          '<button role="tab" data-tab="cats" aria-selected="true" aria-controls="nlm-p-cats">Map</button><button role="tab" data-tab="list" aria-selected="false" aria-controls="nlm-p-list">Landmarks</button><button role="tab" data-tab="route" aria-selected="false" aria-controls="nlm-p-route">Route <span class="nlm-badge" hidden></span></button><button role="tab" data-tab="more" aria-selected="false" aria-controls="nlm-p-more">Save</button>' +
+        '</div>' +
+        '<div class="nlm-pane" role="tabpanel" id="nlm-p-cats" data-pane="cats"></div><div class="nlm-pane" role="tabpanel" id="nlm-p-list" data-pane="list" hidden></div><div class="nlm-pane" role="tabpanel" id="nlm-p-route" data-pane="route" hidden></div><div class="nlm-pane" role="tabpanel" id="nlm-p-more" data-pane="more" hidden></div>' +
+      '</aside>' +
+      '<div class="nlm-canvas"><div class="nlm-leaflet"></div><div class="nlm-banner" hidden></div></div>';
+    var $ = function (s) { return root.querySelector(s); };
+    var side = $('.nlm-side'), input = $('.nlm-search input'), results = $('.nlm-results'), banner = $('.nlm-banner');
+    var panes = {}; Array.prototype.forEach.call(root.querySelectorAll('.nlm-pane'), function (p) { panes[p.dataset.pane] = p; });
+
+    var getJSON = function (u) { return fetch(base + u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+    Promise.all([getJSON('landmarks.json'), getJSON('markers.json').catch(function () { return null; }), getJSON('labels.json').catch(function () { return []; })]).then(function (r) { build(r[0], r[1], r[2]); })
+      .catch(function () { $('.nlm-title').textContent = 'The map could not load. Try a refresh.'; });
+
+    function build(data, extra, labels) {
+      var X = extra || { cats: [], markers: [] };
+      var B = data.bounds, T = data.tiles;
+      var foundStore = store('nlm-found-' + data.map, {}), found = foundStore.get();
+      var routeStore = store('nlm-route-' + data.map, []), route = routeStore.get();
+      var state = { regions: {}, irlOnly: false, hideFound: false, lmOn: true };
+      REGIONS.forEach(function (r) { state.regions[r] = true; });
+      var byId = {}; data.markers.forEach(function (m) { byId[m.id] = m; });
+      route = route.filter(function (id) { return byId[id]; });
+      $('.nlm-title').innerHTML = X.markers.length ? '<b>GTA 6 Interactive Map</b><span>' + (X.markers.length + data.markers.length).toLocaleString('en') + ' places · all double-checked</span>' : '<b>' + esc(data.title) + '</b><span>All ' + data.markers.length + ' scan spots · checked ' + esc(data.checked) + '</span>';
+
+      var maxZ = T.maxNative + 1;
+      var map = L.map($('.nlm-leaflet'), { crs: L.CRS.Simple, fadeAnimation: false, minZoom: -1, maxZoom: maxZ, zoomSnap: 1, zoomDelta: 1, wheelPxPerZoomLevel: 120, attributionControl: false });
+      $('.nlm-leaflet').style.background = T.sea;
+      var bounds = L.latLngBounds([[-B[1][1], B[0][0]], [-B[0][1], B[1][0]]]);
+      var coverB = T.cover ? L.latLngBounds([[-T.cover[1][1], T.cover[0][0]], [-T.cover[0][1], T.cover[1][0]]]) : bounds;
+      if (T.overview) { map.createPane('nlm-under').style.zIndex = 150; L.imageOverlay(base + T.overview, coverB, { interactive: false, pane: 'nlm-under' }).addTo(map); }
+      L.tileLayer(base + T.path, { tileSize: T.size, minZoom: T.overview ? (T.minNative || 0) : -1, maxZoom: maxZ, minNativeZoom: T.minNative || 0, maxNativeZoom: T.maxNative, noWrap: true, keepBuffer: 1, bounds: T.cover ? L.latLngBounds([[-T.cover[1][1], T.cover[0][0]], [-T.cover[0][1], T.cover[1][0]]]) : undefined }).addTo(map);
+      map.setMaxBounds(bounds.pad(0.25));
+      map.fitBounds(bounds);
+      var ll = function (m) { return m._ll || (m._ll = L.latLng(-m.pos[1], m.pos[0])); };
+      L.control.attribution({ prefix: false }).addAttribution('Map © Rockstar Games · tiles and area names via <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>').addTo(map);
+      map.createPane('nlm-labels').style.zIndex = 650;
+      (labels || []).forEach(function (l) {
+        L.marker(L.latLng(-l.pos[1], l.pos[0]), { pane: 'nlm-labels', interactive: false, keyboard: false, icon: L.divIcon({ className: 'nlm-label t' + l.tier, iconSize: null, html: '<span>' + esc(l.t) + '</span>' }) }).addTo(map);
+      });
+      var sizeByZoom = function () { var z = Math.round(map.getZoom()); root.setAttribute('data-z', z); root.classList.toggle('nlm-far', z < 1); root.classList.toggle('nlm-vfar', z < 0); };
+      map.on('zoomend', sizeByZoom); sizeByZoom();
+
+      var layers = {};
+      data.markers.forEach(function (m) {
+        var icon = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14], html: '<div class="nlm-num' + (m.irl ? ' irl' : '') + '" data-id="' + esc(m.id) + '">' + BLIP + '<b>' + m.n + '</b></div>' });
+        var mk = L.marker(ll(m), { icon: icon, title: m.n + '. ' + m.name, riseOnHover: true });
+        mk.bindPopup(function () { return popup(m); }, { maxWidth: 300, minWidth: 240, autoPanPadding: [30, 30] });
+        mk.on('popupopen', function () { wire(m, mk); post(m.id); });
+        layers[m.id] = mk;
+      });
+      var line = L.polyline([], { color: '#ff2e88', weight: 3, opacity: 0.85, dashArray: '6 6', interactive: false }).addTo(map);
+
+      function popup(m) {
+        var inR = route.indexOf(m.id) >= 0;
+        return '<div class="nlm-pop"><h3>' + m.n + '. ' + esc(m.name) + '</h3><div class="cat">WAiNK Landmark · ' + esc(m.place) + ', ' + esc(m.region) + '</div>' +
+          (m.irl ? '<p class="irl"><b>Real-life match:</b> ' + esc(m.irl) + '</p>' : '') +
+          '<p class="mute">Scan it on foot with the WAiNK app on your phone. It won\'t scan from a vehicle.</p>' +
+          '<div class="nlm-actions"><button class="nlm-btn" data-act="found" type="button">' + (found[m.id] ? '✓ Scanned' : 'Mark as scanned') + '</button>' +
+          '<button class="nlm-btn" data-act="route" type="button">' + (inR ? 'In route ✓' : 'Add to route') + '</button>' +
+          '<button class="nlm-btn" data-act="link" type="button">Copy link</button></div></div>';
+      }
+      function wire(m, mk) {
+        var el = mk.getPopup().getElement(); if (!el) return;
+        el.onclick = function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          e.stopPropagation();
+          var rerender = function () { setTimeout(function () { if (mk.isPopupOpen()) { mk.setPopupContent(popup(m)); wire(m, mk); } }, 0); };
+          if (b.dataset.act === 'found') { toggleFound(m.id); rerender(); }
+          if (b.dataset.act === 'route') { var i = route.indexOf(m.id); if (i >= 0) route.splice(i, 1); else route.push(m.id); saveRoute(); rerender(); }
+          if (b.dataset.act === 'link') copy((root.getAttribute('data-share') || location.href.split('#')[0]) + '#' + m.id, b);
+        };
+      }
+      function toggleFound(id) { if (found[id]) delete found[id]; else found[id] = 1; foundStore.set(found); refresh(); }
+      function copy(text, btn) {
+        var done = function () { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1400); };
+        var show = function () { banner.hidden = false; banner.innerHTML = 'Copy this: <input readonly value="' + esc(text) + '"> <button class="nlm-btn" type="button">Close</button>'; banner.querySelector('input').select(); banner.querySelector('button').onclick = function () { banner.hidden = true; }; };
+        try { navigator.clipboard.writeText(text).then(done, show); } catch (e) { show(); }
+      }
+      function post(id) {
+        try { history.replaceState(null, '', '#' + id); } catch (e) {}
+        try { if (window.parent !== window) window.parent.postMessage({ type: 'nlm-map', id: id }, '*'); } catch (e) {}
+      }
+
+      function visible(m) {
+        if (!state.lmOn) return false;
+        if (!state.regions[m.region]) return false;
+        if (state.irlOnly && !m.irl) return false;
+        if (state.hideFound && found[m.id]) return false;
+        return true;
+      }
+      function refresh() {
+        data.markers.forEach(function (m) {
+          var mk = layers[m.id], on = visible(m);
+          if (on && !map.hasLayer(mk)) mk.addTo(map);
+          if (!on && map.hasLayer(mk)) mk.remove();
+          var el = mk.getElement(); if (el && el.firstElementChild) el.firstElementChild.classList.toggle('found', !!found[m.id]);
+        });
+        var n = data.markers.filter(function (m) { return found[m.id]; }).length;
+        $('.nlm-progress i').style.width = (100 * n / data.markers.length) + '%';
+        $('.nlm-progress span').textContent = n + ' of ' + data.markers.length + ' landmarks scanned';
+        renderList(); renderRoute(); renderCats(); cull();
+      }
+
+      // checklist, grouped by region, in-game order inside each group
+      function renderList() {
+        var html = REGIONS.map(function (r) {
+          var list = data.markers.filter(function (m) { return m.region === r; });
+          if (!list.length) return '';
+          var f = list.filter(function (m) { return found[m.id]; }).length;
+          return '<div class="nlm-group' + (state.regions[r] ? '' : ' off') + '"><div class="nlm-ghead"><b>' + esc(r) + '</b><span>' + f + '/' + list.length + '</span></div><ul class="nlm-check">' +
+            list.map(function (m) {
+              return '<li class="' + (found[m.id] ? 'done' : '') + (visible(m) ? '' : ' hid') + '"><label><input type="checkbox" data-found="' + esc(m.id) + '"' + (found[m.id] ? ' checked' : '') + '><span class="no">' + m.n + '</span></label>' +
+                '<button type="button" data-go="' + esc(m.id) + '">' + esc(m.name) + (m.irl ? ' <i class="tw" title="Has a real-life match">IRL</i>' : '') + '<em>' + esc(m.place) + '</em></button></li>';
+            }).join('') + '</ul></div>';
+        }).join('');
+        panes.list.innerHTML = '<div class="nlm-chips">' + REGIONS.map(function (r) {
+          var c = data.markers.filter(function (m) { return m.region === r; }).length;
+          return '<button class="nlm-chip" type="button" data-region="' + esc(r) + '" aria-pressed="' + state.regions[r] + '"><span class="l">' + esc(r) + '</span><span class="n">' + c + '</span></button>';
+        }).join('') + '</div><div class="nlm-row"><button class="nlm-btn' + (state.irlOnly ? ' on' : '') + '" type="button" data-act="irl" aria-pressed="' + state.irlOnly + '">Only real-life matches</button></div>' + html;
+      }
+      panes.list.addEventListener('change', function (e) { var c = e.target.closest('[data-found]'); if (c) toggleFound(c.dataset.found); });
+      panes.list.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.go) return focusId(b.dataset.go, true);
+        if (b.dataset.region) { state.regions[b.dataset.region] = !state.regions[b.dataset.region]; refresh(); }
+        if (b.dataset.act === 'irl') { state.irlOnly = !state.irlOnly; refresh(); }
+      });
+
+      // filters + save
+      function renderMore() {
+        panes.more.innerHTML = '<p class="nlm-help">Your ticks are saved in this browser. To carry them to another device, copy your progress code and paste it there.</p>' +
+          '<div class="nlm-row"><button class="nlm-btn" type="button" data-act="export">Save progress</button><button class="nlm-btn" type="button" data-act="import">Load progress</button><button class="nlm-btn" type="button" data-act="reset">Reset</button></div><div class="nlm-io" hidden></div>';
+      }
+      panes.more.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var io = panes.more.querySelector('.nlm-io'), act = b.dataset.act;
+        if (act === 'export') { var code = btoa(JSON.stringify({ f: Object.keys(found), r: route })); io.hidden = false; io.innerHTML = '<textarea readonly rows="3">' + esc(code) + '</textarea><div class="nlm-row"><button class="nlm-btn" type="button" data-act="copycode">Copy code</button></div>'; io.querySelector('textarea').select(); }
+        if (act === 'copycode') copy(io.querySelector('textarea').value, b);
+        if (act === 'import') { io.hidden = false; io.innerHTML = '<textarea rows="3" placeholder="Paste your code"></textarea><div class="nlm-row"><button class="nlm-btn" type="button" data-act="doimport">Load</button></div><p class="mute"></p>'; io.querySelector('textarea').focus(); }
+        if (act === 'doimport') {
+          try { var o = JSON.parse(atob(io.querySelector('textarea').value.trim())); found = {}; (o.f || []).forEach(function (id) { if (byId[id] || mkById[id]) found[id] = 1; }); route = (o.r || []).filter(function (id) { return byId[id]; }); foundStore.set(found); routeStore.set(route); io.hidden = true; refresh(); }
+          catch (err) { io.querySelector('p').textContent = 'That code did not work. Check you copied all of it.'; }
+        }
+        if (act === 'reset') { if (b.dataset.arm) { found = {}; foundStore.set(found); Object.keys(made).forEach(function (id) { made[id].setIcon(iconFor(mkById[id])); }); refresh(); b.textContent = 'Reset'; delete b.dataset.arm; } else { b.dataset.arm = 1; b.textContent = 'Tap again to clear'; setTimeout(function () { if (b.isConnected) { b.textContent = 'Reset'; delete b.dataset.arm; } }, 3000); } }
+      });
+
+      // route planner: shortest path through what's left (nearest neighbour, then 2-opt)
+      function d(a, b) { var dx = a.pos[0] - b.pos[0], dy = a.pos[1] - b.pos[1]; return Math.sqrt(dx * dx + dy * dy); }
+      function plan(startId, ids) {
+        var left = ids.filter(function (id) { return id !== startId; }), tour = [startId];
+        while (left.length) { var cur = byId[tour[tour.length - 1]], bi = 0, bd = 1e12; left.forEach(function (id, i) { var x = d(cur, byId[id]); if (x < bd) { bd = x; bi = i; } }); tour.push(left.splice(bi, 1)[0]); }
+        var improved = true, guard = 0;
+        while (improved && guard++ < 50) {
+          improved = false;
+          for (var i = 1; i < tour.length - 2; i++) for (var k = i + 1; k < tour.length - 1; k++) {
+            var a = byId[tour[i - 1]], b = byId[tour[i]], c = byId[tour[k]], e = byId[tour[k + 1]];
+            if (d(a, c) + d(b, e) < d(a, b) + d(c, e) - 0.01) { tour = tour.slice(0, i).concat(tour.slice(i, k + 1).reverse(), tour.slice(k + 1)); improved = true; }
+          }
+        }
+        return tour;
+      }
+      function saveRoute() { routeStore.set(route); renderRoute(); }
+      function renderRoute() {
+        var ms = route.map(function (id) { return byId[id]; });
+        line.setLatLngs(ms.map(ll));
+        var badge = root.querySelector('.nlm-badge'); badge.hidden = !ms.length; badge.textContent = ms.length;
+        var left = data.markers.filter(function (m) { return !found[m.id] && visible(m); });
+        var opts = data.markers.map(function (m) { return '<option value="' + esc(m.id) + '">' + m.n + '. ' + esc(m.name) + '</option>'; }).join('');
+        panes.route.innerHTML = '<p class="nlm-help">Plan the shortest loop through every landmark you still need, from wherever you are. It works off straight lines on the map, so treat it as an order to visit, not a driving route.</p>' +
+          '<label class="nlm-sel"><span>Start at</span><select data-start>' + opts + '</select></label>' +
+          '<div class="nlm-row"><button class="nlm-btn on" type="button" data-plan>Plan route through ' + left.length + ' left</button>' + (ms.length ? '<button class="nlm-btn" type="button" data-clear>Clear</button>' : '') + '</div>' +
+          (ms.length ? '<ol class="nlm-route">' + ms.map(function (m, i) { return '<li class="' + (found[m.id] ? 'done' : '') + '"><span class="no">' + (i + 1) + '</span><button type="button" data-go="' + esc(m.id) + '">' + esc(m.name) + '</button><span class="rn">#' + m.n + '</span></li>'; }).join('') + '</ol>' : '');
+        var sel = panes.route.querySelector('[data-start]'); if (ms.length) sel.value = ms[0].id; else if (left.length) sel.value = left[0].id;
+      }
+      panes.route.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.go) return focusId(b.dataset.go, true);
+        if (b.hasAttribute('data-clear')) { route = []; saveRoute(); return; }
+        if (b.hasAttribute('data-plan')) {
+          var start = panes.route.querySelector('[data-start]').value;
+          var ids = data.markers.filter(function (m) { return !found[m.id] && visible(m); }).map(function (m) { return m.id; });
+          if (ids.indexOf(start) < 0) ids.unshift(start);
+          route = plan(start, ids); saveRoute();
+          map.flyToBounds(line.getBounds().pad(0.15), { duration: reduced ? 0 : 0.6 });
+        }
+      });
+
+      // tabs, menu, search, deep links
+      function showTab(t) {
+        Array.prototype.forEach.call(root.querySelectorAll('.nlm-tabs button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === t); });
+        Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== t; });
+        if (side.classList.contains('closed')) toggleSide(false);
+      }
+      $('.nlm-tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+      var tog = $('.nlm-toggle'), narrow = window.matchMedia && matchMedia('(max-width:760px)');
+      function toggleSide(close) { side.classList.toggle('closed', close); tog.setAttribute('aria-expanded', !close); tog.textContent = close ? 'Menu' : 'Map'; setTimeout(function () { map.invalidateSize(); }, 60); }
+      tog.addEventListener('click', function () { toggleSide(!side.classList.contains('closed')); });
+      if (narrow && narrow.matches) { toggleSide(true); map.zoomControl.setPosition('bottomright'); }
+      function focusId(id, closeSide) {
+        var m = byId[id]; if (!m) return;
+        state.lmOn = true; catOn.waink_landmarks = true; state.regions[m.region] = true; if (state.irlOnly && !m.irl) state.irlOnly = false; if (state.hideFound && found[id]) state.hideFound = false;
+        refresh(); renderMore();
+        if (closeSide && narrow && narrow.matches) toggleSide(true);
+        var mk = layers[id];
+        map.flyTo(mk.getLatLng(), Math.max(map.getZoom(), 2.5), { duration: reduced ? 0 : 0.6 });
+        map.once('moveend', function () { mk.openPopup(); });
+      }
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase(); if (!q) { results.hidden = true; return; }
+        var hits = data.markers.filter(function (m) { return (m.n + ' ' + m.name + ' ' + m.place + ' ' + m.region + ' ' + (m.irl || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
+        var more = mks.filter(function (m) { return (m.name + ' ' + m.cat.label).toLowerCase().indexOf(q) >= 0; });
+        results.hidden = false;
+        results.innerHTML = (hits.length || more.length) ? hits.map(function (m) { return '<li><button type="button" data-id="' + esc(m.id) + '"><span class="no">' + m.n + '</span>' + esc(m.name) + '<em>' + esc(m.place) + '</em></button></li>'; }).join('') +
+          more.slice(0, 12 - hits.length).map(function (m) { return '<li><button type="button" data-id="' + esc(m.id) + '"><span class="ic">' + NLM_ICONS.svg(m.cat.id, m.cat.group, 20) + '</span>' + esc(m.name) + '<em>' + esc(m.cat.label) + '</em></button></li>'; }).join('') +
+          (more.length > 12 - hits.length ? '<li class="none">' + (more.length - (12 - hits.length)) + ' more, keep typing to narrow it down</li>' : '') : '<li class="none">Nothing on the map matches that.</li>';
+      });
+      results.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; results.hidden = true; input.value = ''; if (mkById[b.dataset.id]) focusMk(b.dataset.id, true); else focusId(b.dataset.id, true); });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = results.querySelector('button'); if (b) b.click(); } if (e.key === 'Escape') { input.value = ''; results.hidden = true; } });
+      function fromHash(h) { h = (h || '').replace(/^#/, ''); if (byId[h]) setTimeout(function () { focusId(h); }, 250); else if (mkById[h]) setTimeout(function () { focusMk(h); }, 250); }
+      window.addEventListener('hashchange', function () { fromHash(location.hash); });
+      window.addEventListener('message', function (e) {
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.type === 'nlm-map-open' && typeof e.data.id === 'string') fromHash(e.data.id);
+        if (e.data.type === 'nlm-map-host' && /^https?:\/\//.test(e.data.url || '')) root.setAttribute('data-share', String(e.data.url).split('#')[0]);
+      });
+      // every other place on the map: in-game style blips, filtered by category, drawn only where you're looking
+      var DENSE = { bus: 2, atms: 2, towables: 2, chargers: 2, street_food: 1, safes: 1, bars: 1, convenience: 1, cafes: 1 };
+      function minZ(c) { return c.id in DENSE ? DENSE[c.id] : c.n >= 25 ? 1 : c.n >= 8 ? 0 : -1; }
+      var catStore = store('nlm-cats-' + data.map, null), catOn = catStore.get();
+      if (!catOn) { catOn = {}; X.cats.forEach(function (c) { catOn[c.id] = ['bus', 'atms', 'towables', 'chargers', 'street_food', 'encounters'].indexOf(c.id) < 0; }); }
+      catOn.waink_landmarks = catOn.waink_landmarks !== false; state.lmOn = catOn.waink_landmarks;
+      var mks = X.markers.map(function (a) { var c = X.cats[a[0]]; return { id: c.id + '-' + Math.round(a[1] * 10) + '-' + Math.round(a[2] * 10), cat: c, pos: [a[1], a[2]], name: a[3], k: a[4] || 2 }; });
+      var mkById = {}; mks.forEach(function (m) { mkById[m.id] = m; });
+      var GROUPS = []; X.cats.forEach(function (c) { if (c.n && GROUPS.indexOf(c.group) < 0) GROUPS.push(c.group); });
+      var mgroup = L.layerGroup().addTo(map), made = {};
+      function iconFor(m) { return L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12], html: '<div class="nlm-blip' + (found[m.id] ? ' found' : '') + '">' + NLM_ICONS.svg(m.cat.id, m.cat.group, 26) + '</div>' }); }
+      function mpop(m) {
+        return '<div class="nlm-pop"><h3>' + esc(m.name) + '</h3><div class="cat">' + esc(m.cat.label) + ' · ' + esc(m.cat.group) + '</div><p class="mute">Confirmed by ' + m.k + ' independent sources.</p>' +
+          '<div class="nlm-actions"><button class="nlm-btn" data-act="found" type="button">' + (found[m.id] ? '✓ Done' : 'Mark as done') + '</button><button class="nlm-btn" data-act="link" type="button">Copy link</button></div></div>';
+      }
+      function mwire(m, mk) {
+        var el = mk.getPopup().getElement(); if (!el) return;
+        el.onclick = function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          e.stopPropagation();
+          if (b.dataset.act === 'found') { if (found[m.id]) delete found[m.id]; else found[m.id] = 1; foundStore.set(found); mk.setIcon(iconFor(m)); renderCats(); setTimeout(function () { if (mk.isPopupOpen()) { mk.setPopupContent(mpop(m)); mwire(m, mk); } }, 0); }
+          if (b.dataset.act === 'link') copy((root.getAttribute('data-share') || location.href.split('#')[0]) + '#' + m.id, b);
+        };
+      }
+      var byCat = {}; mks.forEach(function (m) { (byCat[m.cat.id] = byCat[m.cat.id] || []).push(m); });
+      function cull() {
+        var bb = map.getBounds().pad(0.3), z = map.getZoom(), keep = {};
+        X.cats.forEach(function (c) {
+          if (!catOn[c.id] || z < minZ(c)) return;
+          (byCat[c.id] || []).forEach(function (m) {
+          if ((state.hideFound && found[m.id]) || !bb.contains(ll(m))) return;
+          keep[m.id] = 1; var mk = made[m.id];
+            if (!mk) {
+              mk = made[m.id] = L.marker(ll(m), { icon: iconFor(m), title: m.name, riseOnHover: true });
+              mk.bindPopup(function () { return mpop(m); }, { maxWidth: 280, minWidth: 220, autoPanPadding: [30, 30] });
+              mk.on('popupopen', function () { mwire(m, mk); post(m.id); });
+              mk._nlmId = m.id;
+            }
+            if (!mgroup.hasLayer(mk)) mgroup.addLayer(mk);
+          });
+        });
+        mgroup.eachLayer(function (mk) { if (!keep[mk._nlmId] && !mk.isPopupOpen()) mgroup.removeLayer(mk); });
+      }
+      map.on('moveend', cull);
+      function catCount(c) {
+        if (c.id === 'waink_landmarks') return [data.markers.filter(function (m) { return found[m.id]; }).length, data.markers.length];
+        var list = mks.filter(function (m) { return m.cat === c; });
+        return [list.filter(function (m) { return found[m.id]; }).length, list.length];
+      }
+      function renderCats() {
+        if (!X.cats.length) { panes.cats.innerHTML = '<p class="nlm-help">Only the landmarks are on this map for now.</p>'; return; }
+        panes.cats.innerHTML = '<div class="nlm-row"><button class="nlm-btn" type="button" data-all="1">Show all</button><button class="nlm-btn" type="button" data-all="0">Hide all</button><button class="nlm-btn' + (state.hideFound ? ' on' : '') + '" type="button" data-act="hidefound" aria-pressed="' + state.hideFound + '">Hide done</button></div>' +
+          '<p class="nlm-help">Busy layers like cards, bars and ATMs fill in as you zoom.</p>' +
+          GROUPS.map(function (g) {
+            var cs = X.cats.filter(function (c) { return c.group === g && c.n; });
+            var on = cs.filter(function (c) { return catOn[c.id]; }).length;
+            return '<div class="nlm-group"><div class="nlm-ghead"><b>' + esc(g) + '</b><button type="button" class="nlm-link" data-grp="' + esc(g) + '">' + (on === cs.length ? 'Hide' : 'Show') + ' all</button></div><div class="nlm-cats">' +
+              cs.map(function (c) { var n = catCount(c); return '<button type="button" class="nlm-cat" data-cat="' + esc(c.id) + '" aria-pressed="' + !!catOn[c.id] + '">' + NLM_ICONS.svg(c.id, c.group, 22) + '<span class="l">' + esc(c.label) + '</span><span class="n">' + (n[0] ? n[0] + '/' : '') + n[1] + '</span></button>'; }).join('') +
+              '</div></div>';
+          }).join('');
+      }
+      panes.cats.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.act === 'hidefound') state.hideFound = !state.hideFound;
+        if (b.dataset.cat) catOn[b.dataset.cat] = !catOn[b.dataset.cat];
+        if (b.dataset.grp) { var cs = X.cats.filter(function (c) { return c.group === b.dataset.grp && c.n; }), all = cs.every(function (c) { return catOn[c.id]; }); cs.forEach(function (c) { catOn[c.id] = !all; }); }
+        if (b.dataset.all) X.cats.forEach(function (c) { catOn[c.id] = b.dataset.all === '1'; });
+        state.lmOn = catOn.waink_landmarks !== false; catStore.set(catOn); refresh();
+      });
+      function focusMk(id, closeSide) {
+        var m = mkById[id]; if (!m) return;
+        catOn[m.cat.id] = true; catStore.set(catOn); if (state.hideFound && found[id]) state.hideFound = false;
+        if (closeSide && narrow && narrow.matches) toggleSide(true);
+        map.flyTo(ll(m), Math.max(map.getZoom(), 3), { duration: reduced ? 0 : 0.6 });
+        map.once('moveend', function () { cull(); renderCats(); if (made[id]) made[id].openPopup(); });
+      }
+      renderMore(); refresh(); fromHash(location.hash);
+      try { if (window.parent !== window) window.parent.postMessage({ type: 'nlm-map-ready' }, '*'); } catch (e) {}
+    }
+  }
+  function boot() { Array.prototype.forEach.call(document.querySelectorAll('.nlm-map[data-gta]'), init); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
