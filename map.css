@@ -201,3 +201,12 @@
 .nlm-map[data-z="-1"] .nlm-label{display:none}
 .nlm-map[data-z="0"] .nlm-label.t0 span{font-size:12px}
 @media (max-width:760px){.nlm-map .leaflet-bottom.leaflet-right{margin-bottom:22px}}
+/* personal notes */
+.nlm-pop .nlm-note{margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:#1d2232;border-left:3px solid #ffd23a;color:#e9ecf3;white-space:pre-wrap;overflow-wrap:anywhere}
+.nlm-pop .nlm-note b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#ffd23a;margin-bottom:2px}
+.nlm-noteedit textarea{width:100%;box-sizing:border-box;margin:8px 0 2px;padding:8px 10px;border-radius:8px;border:1px solid #39415a;background:#11141d;color:#e9ecf3;font:inherit;font-size:14px;resize:vertical;min-height:70px}
+.nlm-blip.noted::after,.nlm-num.noted::after{content:"";position:absolute;left:-2px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#ffd23a;box-shadow:0 0 0 1.5px #17181c}
+.nlm-blip{position:relative}
+.nlm-notelist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.nlm-notelist button{width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.nlm-notelist em{display:block;font-style:normal;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

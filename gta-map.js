@@ -39,6 +39,23 @@
       var X = extra || { cats: [], markers: [] };
       var B = data.bounds, T = data.tiles;
       var foundStore = store('nlm-found-' + data.map, {}), found = foundStore.get();
+      // personal notes on any place, kept in this browser and in the progress code
+      var noteStore = store('nlm-notes-' + data.map, {}), notes = noteStore.get(), editing = {};
+      function noteBlock(id) {
+        if (editing[id]) return '<div class="nlm-noteedit"><textarea maxlength="500" rows="3" aria-label="Your note" placeholder="Anything worth remembering, like where the code is or the best time to go">' + esc(notes[id] || '') + '</textarea>' +
+          '<div class="nlm-actions"><button class="nlm-btn on" data-act="notesave" type="button">Save note</button><button class="nlm-btn" data-act="notecancel" type="button">Cancel</button>' + (notes[id] ? '<button class="nlm-btn" data-act="notedel" type="button">Delete</button>' : '') + '</div></div>';
+        return notes[id] ? '<p class="nlm-note"><b>Your note</b>' + esc(notes[id]) + '</p>' : '';
+      }
+      function noteAct(id, act, el) {
+        if (act === 'note') editing[id] = 1;
+        else if (act === 'notecancel') delete editing[id];
+        else if (act === 'notesave') { var v = el.querySelector('.nlm-noteedit textarea').value.trim(); if (v) notes[id] = v.slice(0, 500); else delete notes[id]; noteStore.set(notes); delete editing[id]; }
+        else if (act === 'notedel') { delete notes[id]; noteStore.set(notes); delete editing[id]; }
+        else return false;
+        return true;
+      }
+      function noteBtn(id) { return editing[id] ? '' : '<button class="nlm-btn" data-act="note" type="button">' + (notes[id] ? 'Edit note' : 'Add note') + '</button>'; }
+      function focusNote(mk) { var t = mk.getPopup().getElement() && mk.getPopup().getElement().querySelector('.nlm-noteedit textarea'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
       var routeStore = store('nlm-route-' + data.map, []), route = routeStore.get();
       var state = { regions: {}, irlOnly: false, hideFound: false, lmOn: true };
       REGIONS.forEach(function (r) { state.regions[r] = true; });
@@ -78,17 +95,18 @@
         var inR = route.indexOf(m.id) >= 0;
         return '<div class="nlm-pop"><h3>' + m.n + '. ' + esc(m.name) + '</h3><div class="cat">WAiNK Landmark · ' + esc(m.place) + ', ' + esc(m.region) + '</div>' +
           (m.irl ? '<p class="irl"><b>Real-life match:</b> ' + esc(m.irl) + '</p>' : '') +
-          '<p class="mute">Scan it on foot with the WAiNK app on your phone. It won\'t scan from a vehicle.</p>' +
-          '<div class="nlm-actions"><button class="nlm-btn" data-act="found" type="button">' + (found[m.id] ? '✓ Scanned' : 'Mark as scanned') + '</button>' +
-          '<button class="nlm-btn" data-act="route" type="button">' + (inR ? 'In route ✓' : 'Add to route') + '</button>' +
-          '<button class="nlm-btn" data-act="link" type="button">Copy link</button></div></div>';
+          '<p class="mute">Scan it on foot with the WAiNK app on your phone. It won\'t scan from a vehicle.</p>' + noteBlock(m.id) +
+          (editing[m.id] ? '' : '<div class="nlm-actions"><button class="nlm-btn" data-act="found" type="button">' + (found[m.id] ? '✓ Scanned' : 'Mark as scanned') + '</button>' +
+          '<button class="nlm-btn" data-act="route" type="button">' + (inR ? 'In route ✓' : 'Add to route') + '</button>' + noteBtn(m.id) +
+          '<button class="nlm-btn" data-act="link" type="button">Copy link</button></div>') + '</div>';
       }
       function wire(m, mk) {
         var el = mk.getPopup().getElement(); if (!el) return;
         el.onclick = function (e) {
           var b = e.target.closest('button'); if (!b) return;
           e.stopPropagation();
-          var rerender = function () { setTimeout(function () { if (mk.isPopupOpen()) { mk.setPopupContent(popup(m)); wire(m, mk); } }, 0); };
+          var rerender = function () { setTimeout(function () { if (mk.isPopupOpen()) { mk.setPopupContent(popup(m)); wire(m, mk); focusNote(mk); } }, 0); };
+          if (noteAct(m.id, b.dataset.act, el)) { refresh(); rerender(); return; }
           if (b.dataset.act === 'found') { toggleFound(m.id); rerender(); }
           if (b.dataset.act === 'route') { var i = route.indexOf(m.id); if (i >= 0) route.splice(i, 1); else route.push(m.id); saveRoute(); rerender(); }
           if (b.dataset.act === 'link') copy((root.getAttribute('data-share') || location.href.split('#')[0]) + '#' + m.id, b);
@@ -117,12 +135,12 @@
           var mk = layers[m.id], on = visible(m);
           if (on && !map.hasLayer(mk)) mk.addTo(map);
           if (!on && map.hasLayer(mk)) mk.remove();
-          var el = mk.getElement(); if (el && el.firstElementChild) el.firstElementChild.classList.toggle('found', !!found[m.id]);
+          var el = mk.getElement(); if (el && el.firstElementChild) { el.firstElementChild.classList.toggle('found', !!found[m.id]); el.firstElementChild.classList.toggle('noted', !!notes[m.id]); }
         });
         var n = data.markers.filter(function (m) { return found[m.id]; }).length;
         $('.nlm-progress i').style.width = (100 * n / data.markers.length) + '%';
         $('.nlm-progress span').textContent = n + ' of ' + data.markers.length + ' landmarks scanned';
-        renderList(); renderRoute(); renderCats(); cull();
+        renderList(); renderRoute(); renderCats(); renderNotes(); cull();
       }
 
       // checklist, grouped by region, in-game order inside each group
@@ -152,17 +170,19 @@
 
       // filters + save
       function renderMore() {
-        panes.more.innerHTML = '<p class="nlm-help">Your ticks are saved in this browser. To carry them to another device, copy your progress code and paste it there.</p>' +
-          '<div class="nlm-row"><button class="nlm-btn" type="button" data-act="export">Save progress</button><button class="nlm-btn" type="button" data-act="import">Load progress</button><button class="nlm-btn" type="button" data-act="reset">Reset</button></div><div class="nlm-io" hidden></div>';
+        panes.more.innerHTML = '<p class="nlm-help">Your ticks and notes are saved in this browser. To carry them to another device, copy your progress code and paste it there.</p>' +
+          '<div class="nlm-row"><button class="nlm-btn" type="button" data-act="export">Save progress</button><button class="nlm-btn" type="button" data-act="import">Load progress</button><button class="nlm-btn" type="button" data-act="reset">Reset ticks</button></div><div class="nlm-io" hidden></div><div class="nlm-mynotes"></div>';
+        renderNotes();
       }
       panes.more.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         var io = panes.more.querySelector('.nlm-io'), act = b.dataset.act;
-        if (act === 'export') { var code = btoa(JSON.stringify({ f: Object.keys(found), r: route })); io.hidden = false; io.innerHTML = '<textarea readonly rows="3">' + esc(code) + '</textarea><div class="nlm-row"><button class="nlm-btn" type="button" data-act="copycode">Copy code</button></div>'; io.querySelector('textarea').select(); }
+        if (b.dataset.goNote) { if (byId[b.dataset.goNote]) focusId(b.dataset.goNote, true); else focusMk(b.dataset.goNote, true); return; }
+        if (act === 'export') { var code = btoa(unescape(encodeURIComponent(JSON.stringify({ f: Object.keys(found), r: route, n: notes })))); io.hidden = false; io.innerHTML = '<textarea readonly rows="3">' + esc(code) + '</textarea><div class="nlm-row"><button class="nlm-btn" type="button" data-act="copycode">Copy code</button></div>'; io.querySelector('textarea').select(); }
         if (act === 'copycode') copy(io.querySelector('textarea').value, b);
         if (act === 'import') { io.hidden = false; io.innerHTML = '<textarea rows="3" placeholder="Paste your code"></textarea><div class="nlm-row"><button class="nlm-btn" type="button" data-act="doimport">Load</button></div><p class="mute"></p>'; io.querySelector('textarea').focus(); }
         if (act === 'doimport') {
-          try { var o = JSON.parse(atob(io.querySelector('textarea').value.trim())); found = {}; (o.f || []).forEach(function (id) { if (byId[id] || mkById[id]) found[id] = 1; }); route = (o.r || []).filter(function (id) { return byId[id]; }); foundStore.set(found); routeStore.set(route); io.hidden = true; refresh(); }
+          try { var o = JSON.parse(decodeURIComponent(escape(atob(io.querySelector('textarea').value.trim())))); found = {}; if (o.n) { notes = {}; Object.keys(o.n).forEach(function (id) { if ((byId[id] || mkById[id]) && typeof o.n[id] === 'string') notes[id] = o.n[id].slice(0, 500); }); noteStore.set(notes); Object.keys(made).forEach(function (id) { made[id].setIcon(iconFor(mkById[id])); }); } (o.f || []).forEach(function (id) { if (byId[id] || mkById[id]) found[id] = 1; }); route = (o.r || []).filter(function (id) { return byId[id]; }); foundStore.set(found); routeStore.set(route); io.hidden = true; refresh(); }
           catch (err) { io.querySelector('p').textContent = 'That code did not work. Check you copied all of it.'; }
         }
         if (act === 'reset') { if (b.dataset.arm) { found = {}; foundStore.set(found); Object.keys(made).forEach(function (id) { made[id].setIcon(iconFor(mkById[id])); }); refresh(); b.textContent = 'Reset'; delete b.dataset.arm; } else { b.dataset.arm = 1; b.textContent = 'Tap again to clear'; setTimeout(function () { if (b.isConnected) { b.textContent = 'Reset'; delete b.dataset.arm; } }, 3000); } }
@@ -231,8 +251,8 @@
       }
       input.addEventListener('input', function () {
         var q = input.value.trim().toLowerCase(); if (!q) { results.hidden = true; return; }
-        var hits = data.markers.filter(function (m) { return (m.n + ' ' + m.name + ' ' + m.place + ' ' + m.region + ' ' + (m.irl || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
-        var more = mks.filter(function (m) { return (m.name + ' ' + m.cat.label).toLowerCase().indexOf(q) >= 0; });
+        var hits = data.markers.filter(function (m) { return (m.n + ' ' + m.name + ' ' + m.place + ' ' + m.region + ' ' + (m.irl || '') + ' ' + (notes[m.id] || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
+        var more = mks.filter(function (m) { return (m.name + ' ' + m.cat.label + ' ' + (notes[m.id] || '')).toLowerCase().indexOf(q) >= 0; });
         results.hidden = false;
         results.innerHTML = (hits.length || more.length) ? hits.map(function (m) { return '<li><button type="button" data-id="' + esc(m.id) + '"><span class="no">' + m.n + '</span>' + esc(m.name) + '<em>' + esc(m.place) + '</em></button></li>'; }).join('') +
           more.slice(0, 12 - hits.length).map(function (m) { return '<li><button type="button" data-id="' + esc(m.id) + '"><span class="ic">' + NLM_ICONS.svg(m.cat.id, m.cat.group, 20) + '</span>' + esc(m.name) + '<em>' + esc(m.cat.label) + '</em></button></li>'; }).join('') +
@@ -257,19 +277,35 @@
       var mkById = {}; mks.forEach(function (m) { mkById[m.id] = m; });
       var GROUPS = []; X.cats.forEach(function (c) { if (c.n && GROUPS.indexOf(c.group) < 0) GROUPS.push(c.group); });
       var mgroup = L.layerGroup().addTo(map), made = {};
-      function iconFor(m) { return L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12], html: '<div class="nlm-blip' + (found[m.id] ? ' found' : '') + '">' + NLM_ICONS.svg(m.cat.id, m.cat.group, 26) + '</div>' }); }
+      function iconFor(m) { return L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12], html: '<div class="nlm-blip' + (found[m.id] ? ' found' : '') + (notes[m.id] ? ' noted' : '') + '">' + NLM_ICONS.svg(m.cat.id, m.cat.group, 26) + '</div>' }); }
       function mpop(m) {
-        return '<div class="nlm-pop"><h3>' + esc(m.name) + '</h3><div class="cat">' + esc(m.cat.label) + ' · ' + esc(m.cat.group) + '</div><p class="mute">Confirmed by ' + m.k + ' independent sources.</p>' +
-          '<div class="nlm-actions"><button class="nlm-btn" data-act="found" type="button">' + (found[m.id] ? '✓ Done' : 'Mark as done') + '</button><button class="nlm-btn" data-act="link" type="button">Copy link</button></div></div>';
+        var a = areaOf(m.pos);
+        return '<div class="nlm-pop"><h3>' + esc(m.name) + '</h3><div class="cat">' + esc(m.cat.label) + (a ? ' · near ' + esc(a) : '') + '</div>' + noteBlock(m.id) +
+          (editing[m.id] ? '' : '<div class="nlm-actions"><button class="nlm-btn" data-act="found" type="button">' + (found[m.id] ? '✓ Done' : 'Mark as done') + '</button>' + noteBtn(m.id) + '<button class="nlm-btn" data-act="link" type="button">Copy link</button></div>') + '</div>';
       }
       function mwire(m, mk) {
         var el = mk.getPopup().getElement(); if (!el) return;
         el.onclick = function (e) {
           var b = e.target.closest('button'); if (!b) return;
           e.stopPropagation();
-          if (b.dataset.act === 'found') { if (found[m.id]) delete found[m.id]; else found[m.id] = 1; foundStore.set(found); mk.setIcon(iconFor(m)); renderCats(); setTimeout(function () { if (mk.isPopupOpen()) { mk.setPopupContent(mpop(m)); mwire(m, mk); } }, 0); }
+          var rerender = function () { setTimeout(function () { if (mk.isPopupOpen()) { mk.setPopupContent(mpop(m)); mwire(m, mk); focusNote(mk); } }, 0); };
+          if (noteAct(m.id, b.dataset.act, el)) { mk.setIcon(iconFor(m)); renderNotes(); rerender(); return; }
+          if (b.dataset.act === 'found') { if (found[m.id]) delete found[m.id]; else found[m.id] = 1; foundStore.set(found); mk.setIcon(iconFor(m)); renderCats(); rerender(); }
           if (b.dataset.act === 'link') copy((root.getAttribute('data-share') || location.href.split('#')[0]) + '#' + m.id, b);
         };
+      }
+      function areaOf(pos) {
+        var best = null, bd = 1e9;
+        (labels || []).forEach(function (l) { var dx = l.pos[0] - pos[0], dy = l.pos[1] - pos[1], d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = l; } });
+        return best && bd < 60 * 60 ? best.t : '';
+      }
+      function renderNotes() {
+        var box = panes.more.querySelector('.nlm-mynotes'); if (!box) return;
+        var ids = Object.keys(notes).filter(function (id) { return byId[id] || mkById[id]; });
+        box.innerHTML = ids.length ? '<p class="nlm-help">Your notes (' + ids.length + ')</p><ul class="nlm-notelist">' + ids.map(function (id) {
+          var m = byId[id] || mkById[id];
+          return '<li><button type="button" data-go-note="' + esc(id) + '"><b>' + esc(m.name) + '</b><em>' + esc(notes[id]) + '</em></button></li>';
+        }).join('') + '</ul>' : '<p class="nlm-help">Open any place and hit Add note to leave yourself a reminder. Notes show up here and in search.</p>';
       }
       var byCat = {}; mks.forEach(function (m) { (byCat[m.cat.id] = byCat[m.cat.id] || []).push(m); });
       function cull() {
