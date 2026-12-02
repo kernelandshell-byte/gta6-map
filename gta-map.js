@@ -264,6 +264,19 @@
       function toggleSide(close) { side.classList.toggle('closed', close); tog.setAttribute('aria-expanded', !close); tog.textContent = close ? 'Menu' : 'Map'; setTimeout(function () { map.invalidateSize(); }, 60); }
       tog.addEventListener('click', function () { toggleSide(!side.classList.contains('closed')); });
       if (narrow && narrow.matches) { toggleSide(true); map.zoomControl.setPosition('bottomright'); }
+      // full screen, where the browser allows it (not on iPhone)
+      var de = document.documentElement;
+      if (document.fullscreenEnabled && de.requestFullscreen) {
+        var FS = L.Control.extend({ options: { position: narrow && narrow.matches ? 'bottomright' : 'topleft' }, onAdd: function () {
+          var d = L.DomUtil.create('div', 'leaflet-bar nlm-fs'), a = L.DomUtil.create('a', '', d);
+          a.href = '#'; a.setAttribute('role', 'button'); a.title = 'Full screen'; a.setAttribute('aria-label', 'Full screen');
+          a.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+          L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); if (document.fullscreenElement) document.exitFullscreen(); else de.requestFullscreen().catch(function () {}); });
+          document.addEventListener('fullscreenchange', function () { var on = !!document.fullscreenElement; a.title = on ? 'Exit full screen' : 'Full screen'; a.setAttribute('aria-label', a.title); a.classList.toggle('on', on); setTimeout(function () { map.invalidateSize(); }, 80); });
+          return d;
+        } });
+        map.addControl(new FS());
+      }
       function focusId(id, closeSide) {
         var m = byId[id]; if (!m) return;
         state.lmOn = true; catOn.waink_landmarks = true; state.regions[m.region] = true; if (state.irlOnly && !m.irl) state.irlOnly = false; if (state.hideFound && found[id]) state.hideFound = false;
