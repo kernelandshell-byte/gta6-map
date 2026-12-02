@@ -91,5 +91,11 @@
     var g = G[CAT_GLYPH[cat]] || G.alert, ring = GROUP_COLORS[group] || '#fff';
     return '<svg viewBox="0 0 32 32" width="' + (size || 26) + '" height="' + (size || 26) + '" aria-hidden="true"><circle cx="16" cy="16" r="14.4" class="bg" fill="#17181c" stroke="' + ring + '" stroke-width="2.2"/><g class="gl" fill="#fff" transform="translate(4 4)">' + g + '</g></svg>';
   }
-  window.NLM_ICONS = { svg: svg, colors: GROUP_COLORS, glyphFor: function (c) { return CAT_GLYPH[c]; } };
+  var cache = {};
+  function url(cat, group) {
+    var k = cat + '|' + group;
+    if (!cache[k]) cache[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(cat, group, 52).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29');
+    return cache[k];
+  }
+  window.NLM_ICONS = { svg: svg, url: url, colors: GROUP_COLORS, glyphFor: function (c) { return CAT_GLYPH[c]; } };
 })();

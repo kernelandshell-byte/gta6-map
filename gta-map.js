@@ -89,7 +89,7 @@
         mk.on('popupopen', function () { wire(m, mk); post(m.id); });
         layers[m.id] = mk;
       });
-      var line = L.polyline([], { color: '#ff2e88', weight: 3, opacity: 0.85, dashArray: '6 6', interactive: false }).addTo(map);
+      var line = L.polyline([], { color: '#ff2e88', weight: 4, opacity: 0.9, lineJoin: 'round', interactive: false }).addTo(map);
 
       function popup(m) {
         var inR = route.indexOf(m.id) >= 0;
@@ -188,8 +188,25 @@
         if (act === 'reset') { if (b.dataset.arm) { found = {}; foundStore.set(found); Object.keys(made).forEach(function (id) { made[id].setIcon(iconFor(mkById[id])); }); refresh(); b.textContent = 'Reset'; delete b.dataset.arm; } else { b.dataset.arm = 1; b.textContent = 'Tap again to clear'; setTimeout(function () { if (b.isConnected) { b.textContent = 'Reset'; delete b.dataset.arm; } }, 3000); } }
       });
 
-      // route planner: shortest path through what's left (nearest neighbour, then 2-opt)
-      function d(a, b) { var dx = a.pos[0] - b.pos[0], dy = a.pos[1] - b.pos[1]; return Math.sqrt(dx * dx + dy * dy); }
+      // route planner: shortest order by road through what's left (nearest neighbour, then 2-opt).
+      // roads.json holds road distances and road paths between every pair of landmarks, worked out from the roads on the map.
+      var roads = null, RI = {}, roadsP = null;
+      function loadRoads() {
+        if (!roadsP) roadsP = fetch(base + 'roads.json').then(function (r) { if (!r.ok) throw 0; return r.json(); })
+          .then(function (j) { roads = j; j.ids.forEach(function (id, i) { RI[id] = i; }); }).catch(function () { roads = null; });
+        return roadsP;
+      }
+      function d(a, b) {
+        if (roads && a.id in RI && b.id in RI) return roads.m[RI[a.id]][RI[b.id]];
+        var dx = a.pos[0] - b.pos[0], dy = a.pos[1] - b.pos[1]; return Math.sqrt(dx * dx + dy * dy) * 27;
+      }
+      function leg(a, b) {
+        if (!roads || !(a.id in RI) || !(b.id in RI)) return [ll(a), ll(b)];
+        var i = RI[a.id], j = RI[b.id], p = roads.paths[Math.min(i, j) + '-' + Math.max(i, j)] || [];
+        var pts = p.map(function (q) { return L.latLng(-q[1], q[0]); }); if (i > j) pts.reverse();
+        return [ll(a)].concat(pts, [ll(b)]);
+      }
+      function km(m) { return m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 50) * 50 + ' m'; }
       function plan(startId, ids) {
         var left = ids.filter(function (id) { return id !== startId; }), tour = [startId];
         while (left.length) { var cur = byId[tour[tour.length - 1]], bi = 0, bd = 1e12; left.forEach(function (id, i) { var x = d(cur, byId[id]); if (x < bd) { bd = x; bi = i; } }); tour.push(left.splice(bi, 1)[0]); }
@@ -206,14 +223,17 @@
       function saveRoute() { routeStore.set(route); renderRoute(); }
       function renderRoute() {
         var ms = route.map(function (id) { return byId[id]; });
-        line.setLatLngs(ms.map(ll));
+        var path = [], total = 0;
+        for (var li = 1; li < ms.length; li++) { path = path.concat(leg(ms[li - 1], ms[li])); total += d(ms[li - 1], ms[li]); }
+        line.setLatLngs(ms.length > 1 ? path : []);
         var badge = root.querySelector('.nlm-badge'); badge.hidden = !ms.length; badge.textContent = ms.length;
         var left = data.markers.filter(function (m) { return !found[m.id] && visible(m); });
         var opts = data.markers.map(function (m) { return '<option value="' + esc(m.id) + '">' + m.n + '. ' + esc(m.name) + '</option>'; }).join('');
-        panes.route.innerHTML = '<p class="nlm-help">Plan the shortest loop through every landmark you still need, from wherever you are. It works off straight lines on the map, so treat it as an order to visit, not a driving route.</p>' +
+        panes.route.innerHTML = '<p class="nlm-help">Get the shortest order by road through every landmark you still need, starting wherever you pick. The line follows the roads on the map, bridges to the Keys included.</p>' +
           '<label class="nlm-sel"><span>Start at</span><select data-start>' + opts + '</select></label>' +
           '<div class="nlm-row"><button class="nlm-btn on" type="button" data-plan>Plan route through ' + left.length + ' left</button>' + (ms.length ? '<button class="nlm-btn" type="button" data-clear>Clear</button>' : '') + '</div>' +
-          (ms.length ? '<ol class="nlm-route">' + ms.map(function (m, i) { return '<li class="' + (found[m.id] ? 'done' : '') + '"><span class="no">' + (i + 1) + '</span><button type="button" data-go="' + esc(m.id) + '">' + esc(m.name) + '</button><span class="rn">#' + m.n + '</span></li>'; }).join('') + '</ol>' : '');
+          (ms.length > 1 && roads ? '<p class="nlm-total">About <b>' + km(total) + '</b> by road for ' + ms.length + ' stops</p>' : '') +
+          (ms.length ? '<ol class="nlm-route">' + ms.map(function (m, i) { return '<li class="' + (found[m.id] ? 'done' : '') + '"><span class="no">' + (i + 1) + '</span><button type="button" data-go="' + esc(m.id) + '">' + esc(m.name) + '</button><span class="rn">' + (i && roads ? km(d(ms[i - 1], m)) : '#' + m.n) + '</span></li>'; }).join('') + '</ol>' : '');
         var sel = panes.route.querySelector('[data-start]'); if (ms.length) sel.value = ms[0].id; else if (left.length) sel.value = left[0].id;
       }
       panes.route.addEventListener('click', function (e) {
@@ -224,8 +244,11 @@
           var start = panes.route.querySelector('[data-start]').value;
           var ids = data.markers.filter(function (m) { return !found[m.id] && visible(m); }).map(function (m) { return m.id; });
           if (ids.indexOf(start) < 0) ids.unshift(start);
-          route = plan(start, ids); saveRoute();
-          map.flyToBounds(line.getBounds().pad(0.15), { duration: reduced ? 0 : 0.6 });
+          b.disabled = true; b.textContent = 'Planning…';
+          loadRoads().then(function () {
+            route = plan(start, ids); saveRoute();
+            if (line.getLatLngs().length) map.flyToBounds(line.getBounds().pad(0.15), { duration: reduced ? 0 : 0.6 });
+          });
         }
       });
 
@@ -233,6 +256,7 @@
       function showTab(t) {
         Array.prototype.forEach.call(root.querySelectorAll('.nlm-tabs button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === t); });
         Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== t; });
+        if (t === 'route') loadRoads().then(renderRoute);
         if (side.classList.contains('closed')) toggleSide(false);
       }
       $('.nlm-tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
@@ -268,8 +292,8 @@
         if (e.data.type === 'nlm-map-host' && /^https?:\/\//.test(e.data.url || '')) root.setAttribute('data-share', String(e.data.url).split('#')[0]);
       });
       // every other place on the map: in-game style blips, filtered by category, drawn only where you're looking
-      var DENSE = { bus: 2, atms: 2, towables: 2, chargers: 2, street_food: 1, safes: 1, bars: 1, convenience: 1, cafes: 1 };
-      function minZ(c) { return c.id in DENSE ? DENSE[c.id] : c.n >= 25 ? 1 : c.n >= 8 ? 0 : -1; }
+      var DENSE = { bus: 3, atms: 3, towables: 3, chargers: 3, street_food: 2, safes: 2, bars: 2, convenience: 2, cafes: 2 };
+      function minZ(c) { return c.id in DENSE ? DENSE[c.id] : c.n >= 150 ? 2 : c.n >= 25 ? 1 : c.n >= 8 ? 0 : -1; }
       var catStore = store('nlm-cats-' + data.map, null), catOn = catStore.get();
       if (!catOn) { catOn = {}; X.cats.forEach(function (c) { catOn[c.id] = ['bus', 'atms', 'towables', 'chargers', 'street_food', 'encounters'].indexOf(c.id) < 0; }); }
       catOn.waink_landmarks = catOn.waink_landmarks !== false; state.lmOn = catOn.waink_landmarks;
@@ -277,7 +301,7 @@
       var mkById = {}; mks.forEach(function (m) { mkById[m.id] = m; });
       var GROUPS = []; X.cats.forEach(function (c) { if (c.n && GROUPS.indexOf(c.group) < 0) GROUPS.push(c.group); });
       var mgroup = L.layerGroup().addTo(map), made = {};
-      function iconFor(m) { return L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12], html: '<div class="nlm-blip' + (found[m.id] ? ' found' : '') + (notes[m.id] ? ' noted' : '') + '">' + NLM_ICONS.svg(m.cat.id, m.cat.group, 26) + '</div>' }); }
+      function iconFor(m) { return L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12], html: '<div class="nlm-blip' + (found[m.id] ? ' found' : '') + (notes[m.id] ? ' noted' : '') + '" style="background-image:url(\'' + NLM_ICONS.url(m.cat.id, m.cat.group) + '\')"></div>' }); }
       function mpop(m) {
         var a = areaOf(m.pos);
         return '<div class="nlm-pop"><h3>' + esc(m.name) + '</h3><div class="cat">' + esc(m.cat.label) + (a ? ' · near ' + esc(a) : '') + '</div>' + noteBlock(m.id) +
@@ -360,6 +384,7 @@
         map.once('moveend', function () { cull(); renderCats(); if (made[id]) made[id].openPopup(); });
       }
       renderMore(); refresh(); fromHash(location.hash);
+      if (route.length) loadRoads().then(renderRoute);
       try { if (window.parent !== window) window.parent.postMessage({ type: 'nlm-map-ready' }, '*'); } catch (e) {}
     }
   }
