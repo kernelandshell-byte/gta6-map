@@ -144,8 +144,10 @@ var S=ld();function sv(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e
 var D=null,T=[],NK=[],today=1,no=1,P=null,sel=-1,acI=0,acL=[];
 var img=Q('.stage canvas'),inp=Q('.gf input'),ac=Q('.gf .ac'),go=Q('.gf .go');
 function dec(s){var b=atob(s),k='nlm-dg',o='';for(var i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return JSON.parse(decodeURIComponent(escape(o)))}
-var RN={' i ':' 1 ',' ii ':' 2 ',' iii ':' 3 ',' iv ':' 4 ',' v ':' 5 ',' vi ':' 6 ',' vii ':' 7 ',' viii ':' 8 ',' ix ':' 9 ',' x ':' 10 '};
-function nm(s){s=' '+String(s).toLowerCase().replace(/[\u2019']/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ')+' ';for(var k in RN)while(s.indexOf(k)>=0)s=s.replace(k,RN[k]);return s.replace(/\s+/g,'')}
+var RN={' i ':' 1 ',' ii ':' 2 ',' iii ':' 3 ',' iv ':' 4 ',' v ':' 5 ',' vi ':' 6 ',' vii ':' 7 ',' viii ':' 8 ',' ix ':' 9 ',' x ':' 10 ',' xi ':' 11 ',' xii ':' 12 ',' xiii ':' 13 ',' xiv ':' 14 ',' xv ':' 15 ',' xvi ':' 16 '};
+var RNW={' one ':' 1 ',' two ':' 2 ',' three ':' 3 ',' four ':' 4 ',' five ':' 5 ',' six ':' 6 ',' seven ':' 7 ',' eight ':' 8 ',' nine ':' 9 ',' ten ':' 10 '};
+var RSUF=[['xvi',16],['xv',15],['xiv',14],['xiii',13],['xii',12],['xi',11],['viii',8],['vii',7],['vi',6],['iv',4],['ix',9],['iii',3],['ii',2],['v',5],['x',10]];
+function nm(s,w){s=' '+String(s).toLowerCase();if(s.normalize)s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');s=s.replace(/[\u2019']/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ')+' ';for(var k in RN)while(s.indexOf(k)>=0)s=s.replace(k,RN[k]);if(w)for(var k in RNW)while(s.indexOf(k)>=0)s=s.replace(k,RNW[k]);return s.replace(/\s+/g,'')}
 
 var PK='nlmplay:v1';function pget(){try{var o=JSON.parse(localStorage.getItem(PK));if(o&&o.d)return o}catch(e){}return{d:{}}}
 function pdone(e){if(!e)return false;for(var g in e)if(e[g]&&e[g]!='p')return true;return false}
@@ -183,8 +185,12 @@ function resText(){var r=rec(no),won=r.g.indexOf(P.a)>=0;return'NLM Pixel Cover 
 function guess(ix){var r=rec(no);if(isDone(r,P))return;if(ix>=0&&r.g.indexOf(ix)>=0){msg('You already tried that one.');return}r.g.push(ix);r.t=Date.now();S.r[no]=r;sv();inp.value='';sel=-1;go.disabled=true;closeAc();
 var k=kind(ix,P);msg(k=='s'?'Right series, wrong game.':k=='x'&&!isDone(r,P)?'Nope. Sharpening it up.':k=='k'&&!isDone(r,P)?'Skipped. Sharpening it up.':'');draw();if(isDone(r,P)&&r.g.indexOf(P.a)<0)msg('')}
 function closeAc(){ac.classList.add('hide');inp.setAttribute('aria-expanded','false')}
-function search(q){var n=nm(q);if(n.length<1)return[];var used=rec(no).g,a=[],b=[];for(var i=0;i<T.length;i++){if(used.indexOf(i)>=0)continue;var ks=NK[i],hit=-1;for(var j=0;j<ks.length;j++){var p=ks[j].indexOf(n);if(p===0){hit=0;break}if(p>0&&hit<0)hit=1}if(hit===0)a.push(i);else if(hit===1)b.push(i)}
-var f=function(x,y){return T[x][0].length-T[y][0].length};return a.sort(f).concat(b.sort(f)).slice(0,8)}
+function inits(t){var w=(' '+String(t).toLowerCase()).replace(/[\u2019']/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().split(' ');if(w.length<2)return[];var o=w.map(function(x){var r=RN[' '+x+' '];if(r)return r.trim();return /^\d+$/.test(x)?x:x.charAt(0)}).join('');var out=[o];if(w[0]=='the'&&o.length>2)out.push(o.slice(1));for(var k=2;k<w.length;k++){var pre=w.slice(0,k).map(function(x){return /^\d+$/.test(x)?x:x.charAt(0)}).join('');out.push(pre+nm(w.slice(k).join(' ')));if(w[0]=='the'&&k>2)out.push(pre.slice(1)+nm(w.slice(k).join(' ')))}return out}
+function qvars(n){var v=[n];for(var i=0;i<RSUF.length;i++){var r=RSUF[i][0];if(n.length>r.length+1&&n.slice(-r.length)===r&&/[a-z]/.test(n.charAt(n.length-r.length-1))){v.push(n.slice(0,-r.length)+RSUF[i][1]);break}}return v}
+function dl(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++){var c=a.charAt(i-1)===b.charAt(j-1)?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a.charAt(i-1)===b.charAt(j-2)&&a.charAt(i-2)===b.charAt(j-1))d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+function search(q){var n=nm(q);if(n.length<1)return[];var nw=nm(q,1),qs=qvars(n);if(nw!==n)qs=qs.concat(qvars(nw));var used=rec(no).g,a=[],b=[],c=[];for(var i=0;i<T.length;i++){if(used.indexOf(i)>=0)continue;var ks=NK[i],hit=-1;for(var z=0;z<qs.length&&hit!==0;z++)for(var j=0;j<ks.length;j++){var p=ks[j].indexOf(qs[z]);if(p===0){hit=0;break}if(p>0&&hit<0)hit=1}if(hit===0)a.push(i);else if(hit===1)b.push(i)}
+if(a.length+b.length<4&&n.length>=4){var tol=n.length>=8?2:1,best=[];for(var i=0;i<T.length;i++){if(used.indexOf(i)>=0||a.indexOf(i)>=0||b.indexOf(i)>=0)continue;var ks=NK[i],md=9;for(var j=0;j<ks.length;j++){var k=ks[j];if(k.length<3)continue;for(var e=-1;e<=1;e++){var L=n.length+e;if(L<3||L>k.length)continue;var dd=dl(n,k.slice(0,L));if(dd<md)md=dd}if(Math.abs(k.length-n.length)<=tol){var dd2=dl(n,k);if(dd2<md)md=dd2}}if(md<=tol)best.push([md,i])}best.sort(function(x,y){return x[0]-y[0]||T[x[1]][0].length-T[y[1]][0].length});c=best.slice(0,6).map(function(x){return x[1]})}
+var f=function(x,y){return T[x][0].length-T[y][0].length};return a.sort(f).concat(b.sort(f)).concat(c).slice(0,8)}
 function hl(s,q){var i=s.toLowerCase().indexOf(q.toLowerCase().trim());return i<0||!q.trim()?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.trim().length))+'</mark>'+esc(s.slice(i+q.trim().length))}
 function showAc(){var q=inp.value;acL=search(q);acI=0;sel=-1;go.disabled=true;
 for(var i=0;i<T.length;i++)if(nm(T[i][0])===nm(q)&&rec(no).g.indexOf(i)<0){sel=i;go.disabled=false}
@@ -217,7 +223,7 @@ function go2(n){if(n<1||n>today)n=today;try{history.replaceState(null,'',n===tod
 var tm=null;function tick(){var el=Q('.res .cd');if(!el)return;var now=new Date(),nx=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1),s=Math.max(0,Math.floor((nx-now)/1000));
 el.textContent=('0'+Math.floor(s/3600)).slice(-2)+':'+('0'+Math.floor(s%3600/60)).slice(-2)+':'+('0'+s%60).slice(-2);if(s===0&&dayNo()>today){Q('.res .nx').innerHTML='A new game is out. <a href="#" data-a="today">Play it</a>';today=dayNo()}}
 setInterval(tick,1000);
-fetch(BASE+'covers.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.json()}).then(function(d){D=d;T=d.t;NK=T.map(function(t){return[nm(t[0])].concat((t[2]||[]).map(nm))});today=Math.max(1,dayNo());var h=parseInt((location.hash||'').slice(1),10);load(h>=1&&h<=today?h:today);pfill()}).catch(function(){Q('.stage .ld').textContent='Couldn\u2019t load today\u2019s cover. Try a refresh.'});
+fetch(BASE+'covers.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.json()}).then(function(d){D=d;T=d.t;NK=T.map(function(t){var k=[nm(t[0])],kw=nm(t[0],1);if(kw!==k[0])k.push(kw);return k.concat((t[2]||[]).map(function(x){return nm(x)})).concat(inits(t[0]))});today=Math.max(1,dayNo());var h=parseInt((location.hash||'').slice(1),10);load(h>=1&&h<=today?h:today);pfill()}).catch(function(){Q('.stage .ld').textContent='Couldn\u2019t load today\u2019s cover. Try a refresh.'});
 window.addEventListener('hashchange',function(){var h=parseInt(location.hash.slice(1),10);if(D&&h>=1&&h<=today&&h!==no)load(h)});
 })();
 </script>
