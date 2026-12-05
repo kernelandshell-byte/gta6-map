@@ -26,6 +26,7 @@
 #nlmdg .clue{display:inline-flex;align-items:baseline;gap:6px;background:#1a1224;border:1px solid var(--ln);border-radius:999px;padding:5px 12px;font-size:14px}
 #nlmdg .clue b{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--pk2)}
 #nlmdg .clue.lock{color:#6f6480;border-style:dashed}
+@media (max-width:640px){#nlmdg .clues{display:grid;grid-template-columns:1fr 1fr;gap:6px}#nlmdg .clue{justify-content:center;font-size:13px;padding:5px 8px;min-width:0;overflow-wrap:anywhere;text-align:center}#nlmdg .clue b{font-size:10px}#nlmdg .clue.lock span{display:none}#nlmdg .clue.lock b::after{content:' \1F512';filter:grayscale(1);opacity:.6}}
 #nlmdg .gf{position:relative;display:flex;gap:8px;margin:12px 0 0}
 #nlmdg .gf input{flex:1;min-width:0;background:#0f0916;border:1px solid var(--ln);border-radius:12px;color:#fff;padding:12px 14px;font:500 16px Inter,sans-serif;outline:none}
 #nlmdg .gf input:focus{border-color:var(--pk);box-shadow:0 0 0 3px rgba(255,0,157,.18)}
@@ -89,7 +90,7 @@
 <div class="ib"><button type="button" data-a="arc" aria-label="Past games"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Past games</span></button><button type="button" data-a="stats" aria-label="Your stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></button></div></div>
 <div class="stage"><div class="ld">Loading today&rsquo;s frame&hellip;</div><img alt="Mystery frame from a game trailer" draggable="false"><span class="zl hide"></span></div>
 <div class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div class="clues" aria-live="polite"><span class="clue lock"><b>Year</b>after miss 1</span><span class="clue lock"><b>Genre</b>after miss 2</span><span class="clue lock"><b>Developer</b>after miss 3</span><span class="clue lock"><b>Starts with</b>after miss 4</span></div>
+<div class="clues" aria-live="polite"><span class="clue lock"><b>Year</b><span>after miss 1</span></span><span class="clue lock"><b>Genre</b><span>after miss 2</span></span><span class="clue lock"><b>Developer</b><span>after miss 3</span></span><span class="clue lock"><b>Starts with</b><span>after miss 4</span></span></div>
 <form class="gf" autocomplete="off"><ul class="ac hide" role="listbox"></ul><input type="text" placeholder="Type a game&hellip;" aria-label="Your guess" role="combobox" aria-expanded="false" spellcheck="false"><button type="submit" class="go" disabled>Guess</button><button type="button" class="sk" data-a="skip">Skip</button></form>
 <p class="note" aria-live="polite"></p>
 <ol class="gl"></ol>
@@ -134,7 +135,7 @@ function draw(){var r=rec(no),done=isDone(r,P),won=r.g.indexOf(P.a)>=0,miss=r.g.
 img.style.transform='scale('+z+')';var zl=Q('.zl');zl.textContent=z>1?'Zoom '+(Math.round(z*10)/10)+'x':'Full frame';zl.classList.remove('hide');
 QA('.pips i').forEach(function(e,i){e.className=i<r.g.length?kind(r.g[i],P):''});
 var cl=[['Year',P.y],['Genre',P.g],['Developer',P.d],['Starts with',(function(t){t=t.replace(/^the /i,'');var n=t.split(/\s+/).length;return t.charAt(0).toUpperCase()+' \u00b7 '+n+' word'+(n>1?'s':'')})(T[P.a][0])]];
-Q('.clues').innerHTML=cl.map(function(c,i){var open=done||miss>i;return'<span class="clue'+(open?'':' lock')+'"><b>'+c[0]+'</b>'+(open?esc(c[1]):'after miss '+(i+1))+'</span>'}).join('');
+Q('.clues').innerHTML=cl.map(function(c,i){var open=done||miss>i;return'<span class="clue'+(open?'':' lock')+'"><b>'+c[0]+'</b>'+(open?esc(c[1]):'<span>after miss '+(i+1)+'</span>')+'</span>'}).join('');
 Q('.gl').innerHTML=r.g.map(function(ix){var k=kind(ix,P);return'<li class="'+k+'"><span class="ic">'+(k=='w'?'\u2713':k=='k'?'\u2192':k=='s'?'~':'\u2715')+'</span><span class="t">'+(ix<0?'Skipped':esc(T[ix][0]))+'</span>'+(k=='s'?'<em>right series</em>':'')+'</li>'}).join('');
 Q('.gf').classList.toggle('hide',done);
 var rs=Q('.res');if(!done){rs.classList.add('hide');return}rs.classList.remove('hide');
