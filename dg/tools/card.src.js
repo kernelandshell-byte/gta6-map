@@ -20,13 +20,13 @@ if(!document.getElementById('nlmdg-card-css')){var st=document.createElement('st
 document.head.appendChild(st)}
 function dec(s){var b=atob(s),k='nlm-dg',o='';for(var i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return JSON.parse(decodeURIComponent(escape(o)))}
 var G={
-dg:{f:'puzzles.json',u:'/daily-game',k:'NLM Guess the Game',b:'Can you name this game?',s:'One zoomed-in frame from a trailer. Six guesses.',go:'Play Guess the Game \u2192',n:'Guess the Game'},
-pc:{f:'covers.json',u:'/pixel-cover',k:'NLM Pixel Cover',b:'Name this pixelated cover',s:'It sharpens with every miss. Six guesses.',go:'Play Pixel Cover \u2192',n:'Pixel Cover'},
-ro:{f:'ro.json',u:'/release-order',k:'NLM Release Order',b:'Which one came out first?',s:'Sort five games by release year. Three tries.',go:'Play Release Order \u2192',n:'Release Order'}};
+dg:{f:'puzzles.json',u:'/daily-game',k:'NLM Guess the Game',b:'Can you name this game?',s:'We zoomed in way too far. Six tries.',go:'Play Guess the Game \u2192',n:'Guess the Game'},
+pc:{f:'covers.json',u:'/pixel-cover',k:'NLM Pixel Cover',b:'Name this pixelated cover',s:'Box art, but crunchy. Six tries.',go:'Play Pixel Cover \u2192',n:'Pixel Cover'},
+ro:{f:'ro.json',u:'/release-order',k:'NLM Release Order',b:'Which one came out first?',s:'Put five games in release order. Three tries.',go:'Play Release Order \u2192',n:'Release Order'}};
 var today=new Date().toISOString().slice(0,10),day={},stk=0;
 try{var o=JSON.parse(localStorage.getItem('nlmplay:v1'))||{d:{}};day=o.d[today]||{};var dd=function(e){if(!e)return false;for(var g in e)if(e[g]&&e[g]!='p')return true;return false},nw=new Date(),t=Date.UTC(nw.getUTCFullYear(),nw.getUTCMonth(),nw.getUTCDate()),kk=function(x){return new Date(x).toISOString().slice(0,10)};if(!dd(o.d[kk(t)]))t-=864e5;while(dd(o.d[kk(t)])){stk++;t-=864e5}}catch(e){}
 var ids=['dg','pc','ro'],open=ids.filter(function(g){return !day[g]||day[g]=='p'}),all=!open.length,pool=all?ids:open,g=pool[Math.floor(Math.random()*pool.length)],C=G[g];
-var nd=3-open.length,s=all?'\ud83d\udd25 '+stk+'-day streak. New puzzles at midnight UTC.':(stk?'\ud83d\udd25 '+stk+'-day NLM Play streak. '+(nd?nd+' of 3 done today.':'Play one to keep it going.'):C.s);
+var nd=3-open.length,s=all?'\ud83d\udd25 '+stk+'-day streak. New puzzles at midnight UTC.':(stk?'\ud83d\udd25 '+stk+'-day NLM Play streak. '+(nd?nd+' of 3 done today.':'Play one to keep it alive.'):C.s);
 var b=all?'All three done today':(day[g]=='p'?'You started this one':C.b),go=all?'See today\u2019s results \u2192':(day[g]=='p'?'Finish '+C.n+' \u2192':C.go),href=all?'/play':C.u,k=all?'NLM Play':C.k;
 function nlmStart(){fetch(B+C.f+'?d='+today).then(function(r){return r.json()}).then(function(D){
 var sp=D.s.split('-'),no=Math.max(1,Math.floor((Date.now()-Date.UTC(+sp[0],+sp[1]-1,+sp[2]))/864e5)+1),P=dec(D.p[(no-1)%D.p.length]),im='';

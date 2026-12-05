@@ -19,4 +19,4 @@ Frames are taken from each game's official trailer; all game imagery belongs to 
 
 ## Build
 
-`python3 gen.py && python3 gen2.py`, then `python3 fontfix.py out/block_*.html out/card.js`. fontfix adds the fallback font families ("NLM Oswald A/R", "NLM Inter A/R") that are defined in the Squarespace custom CSS, so text keeps its size while the webfonts load.
+`python3 gen.py && python3 gen2.py`, then `python3 copyfix.py out/block_guess.html out/block_cover.html out/block_ro.html out/block_hub.html` (all the on-page wording lives in copyfix.py) and `python3 fontfix.py out/block_*.html out/card.js`. fontfix adds the fallback font families ("NLM Oswald A/R", "NLM Inter A/R") that are defined in the Squarespace custom CSS, so text keeps its size while the webfonts load.
