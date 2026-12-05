@@ -7,6 +7,18 @@
 #nlmdg .kick{margin:0 0 6px;font:600 12px/1.2 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--pk2)}
 #nlmdg h1{margin:0;font:700 clamp(34px,6vw,54px)/1 Oswald,Impact,sans-serif;text-transform:uppercase;color:#fff;letter-spacing:.01em}
 #nlmdg .lede{margin:10px auto 0;max-width:560px;color:var(--mu);font-size:15px}
+#nlmdg .pnav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:0 0 18px;min-height:34px}
+#nlmdg .pnav a{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--ln);background:#140d1d;color:var(--mu);font:600 13px/1 Inter,sans-serif;text-decoration:none;white-space:nowrap}
+#nlmdg .pnav a:hover{color:#fff;border-color:#5a4a6c}
+#nlmdg .pnav a.cur{background:var(--pk);border-color:var(--pk);color:#fff}
+#nlmdg .pnav a.ph{color:var(--pk2);border-color:rgba(255,0,157,.45);font-family:Oswald,Impact,sans-serif;font-size:14px;letter-spacing:.03em;text-transform:uppercase}
+#nlmdg .pnav .stk{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;background:#1a1224;color:var(--mu);font:600 13px/1 Inter,sans-serif;white-space:nowrap}
+#nlmdg .pnav .stk b{color:#fff;font-variant-numeric:tabular-nums}
+#nlmdg .pnav .stk .fi{font-size:13px}
+#nlmdg .pnav .stk.on{background:rgba(255,140,0,.14);color:#ffb35c}
+#nlmdg .pnav a.ph.cur{color:#fff}
+@media (max-width:640px){#nlmdg .pnav{gap:5px}#nlmdg .pnav a{height:30px;padding:0 10px;font-size:12.5px}#nlmdg .pnav a.ph{font-size:13px}#nlmdg .pnav .stk{height:30px;font-size:0;padding:0 10px;gap:4px}#nlmdg .pnav .stk b{font-size:13px}#nlmdg .pnav .stk::before{content:'';}}
+
 #nlmdg .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
 #nlmdg .no{font:700 18px Oswald,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#fff;margin:0}
 #nlmdg .no small{font:500 13px Inter,sans-serif;color:var(--mu);text-transform:none;letter-spacing:0;margin-left:8px}
@@ -81,8 +93,9 @@
 @media (max-width:640px){#nlmdg .stage{border-radius:12px;margin:0 -4px}#nlmdg .ib button span{display:none}#nlmdg .ib button{padding:8px 10px}#nlmdg .pips i{width:30px}#nlmdg .gf .sk{padding:0 11px}#nlmdg .gf .go{padding:0 14px}#nlmdg .res h2{font-size:26px}#nlmdg .md{align-items:flex-end;padding:0}#nlmdg .md>div{border-radius:16px 16px 0 0;max-height:85vh}}
 </style>
 <div id="nlmdg">
+<nav class="pnav" aria-label="NLM Play games"><a class="ph" href="/play">NLM Play</a><a href="/daily-game" class="cur" aria-current="page">Guess the Game</a><a href="/pixel-cover">Pixel Cover</a><a href="/release-order">Release Order</a><span class="stk" title="Days in a row you finished at least one NLM Play game"><span class="fi">&#x1F525;</span> <b>0</b> day streak</span></nav>
 <header class="hd">
-<p class="kick">NLM Daily Game</p>
+<p class="kick">NLM Play &middot; Daily game</p>
 <h1>Guess the game</h1>
 <p class="lede">One frame from an official trailer, zoomed way in. You get six guesses, and every miss zooms out and hands you a clue.</p>
 </header>
@@ -120,6 +133,15 @@ var img=Q('.stage img'),inp=Q('.gf input'),ac=Q('.gf .ac'),go=Q('.gf .go');
 function dec(s){var b=atob(s),k='nlm-dg',o='';for(var i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return JSON.parse(decodeURIComponent(escape(o)))}
 var RN={' i ':' 1 ',' ii ':' 2 ',' iii ':' 3 ',' iv ':' 4 ',' v ':' 5 ',' vi ':' 6 ',' vii ':' 7 ',' viii ':' 8 ',' ix ':' 9 ',' x ':' 10 '};
 function nm(s){s=' '+String(s).toLowerCase().replace(/[\u2019']/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ')+' ';for(var k in RN)while(s.indexOf(k)>=0)s=s.replace(k,RN[k]);return s.replace(/\s+/g,'')}
+
+var PK='nlmplay:v1';function pget(){try{var o=JSON.parse(localStorage.getItem(PK));if(o&&o.d)return o}catch(e){}return{d:{}}}
+function pdone(e){if(!e)return false;for(var g in e)if(e[g]&&e[g]!='p')return true;return false}
+function pstreak(){var o=pget(),d=new Date(),t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),k=function(x){return new Date(x).toISOString().slice(0,10)},n=0;if(!pdone(o.d[k(t)]))t-=864e5;while(pdone(o.d[k(t)])){n++;t-=864e5}
+var ks=Object.keys(o.d).filter(function(x){return pdone(o.d[x])}).sort(),best=0,run=0,prev=null;ks.forEach(function(x){var tt=Date.parse(x);run=(prev!==null&&tt-prev===864e5)?run+1:1;best=Math.max(best,run);prev=tt});return{cur:n,best:best}}
+function pfill(){var s=pstreak();QA('.pnav .stk').forEach(function(el){el.querySelector('b').textContent=s.cur;el.classList.toggle('on',s.cur>0);el.lastChild.nodeValue=s.cur==1?' day streak':' day streak'})}
+function pmark(g,v,date){var o=pget();o.d[date]=o.d[date]||{};var c=o.d[date][g];if(c&&c!='p'&&v=='p')return;o.d[date][g]=v;try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}pfill()}
+function dateOf(n){var s=D.s.split('-');return new Date(Date.UTC(+s[0],+s[1]-1,+s[2]+n-1)).toISOString().slice(0,10)}
+
 function dayNo(){var s=D.s.split('-');return Math.floor((Date.now()-Date.UTC(+s[0],+s[1]-1,+s[2]))/864e5)+1}
 function pz(n){return dec(D.p[(n-1)%D.p.length])}
 function zs(i){var m=P.z||5;return i>=5?1:Math.round(Math.pow(m,(5-i)/5)*100)/100}
@@ -137,11 +159,11 @@ QA('.pips i').forEach(function(e,i){e.className=i<r.g.length?kind(r.g[i],P):''})
 var cl=[['Year',P.y],['Genre',P.g],['Developer',P.d],['Starts with',(function(t){t=t.replace(/^the /i,'');var n=t.split(/\s+/).length;return t.charAt(0).toUpperCase()+' \u00b7 '+n+' word'+(n>1?'s':'')})(T[P.a][0])]];
 Q('.clues').innerHTML=cl.map(function(c,i){var open=done||miss>i;return'<span class="clue'+(open?'':' lock')+'"><b>'+c[0]+'</b>'+(open?esc(c[1]):'<span>after miss '+(i+1)+'</span>')+'</span>'}).join('');
 Q('.gl').innerHTML=r.g.map(function(ix){var k=kind(ix,P);return'<li class="'+k+'"><span class="ic">'+(k=='w'?'\u2713':k=='k'?'\u2192':k=='s'?'~':'\u2715')+'</span><span class="t">'+(ix<0?'Skipped':esc(T[ix][0]))+'</span>'+(k=='s'?'<em>right series</em>':'')+'</li>'}).join('');
-Q('.gf').classList.toggle('hide',done);
+Q('.gf').classList.toggle('hide',done);if(no===today&&r.g.length)pmark('dg',done?(won?'w'+r.g.length:'x'):'p',dateOf(no));
 var rs=Q('.res');if(!done){rs.classList.add('hide');return}rs.classList.remove('hide');
 var g=grid(r);rs.innerHTML='<h2>'+(won?(r.g.length==1?'First try. Show-off.':'Got it in '+r.g.length):'Not this time')+'</h2><p class="ans">'+esc(T[P.a][0])+'</p><p class="meta">'+esc(P.y+' \u00b7 '+P.d)+'</p><p class="grid" aria-label="Your guesses">'+g+'</p><div class="acts"><button type="button" class="pr" data-a="copy">Copy result</button>'+(navigator.share&&matchMedia('(pointer:coarse)').matches?'<button type="button" data-a="share">Share</button>':'')+'<button type="button" class="rd" data-a="reddit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FF4500"/><path d="M7.5 13.2c1.2 1.5 2.7 2.2 4.5 2.2s3.3-.7 4.5-2.2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Post on r/neonlightsmedia</button></div><p class="nx">'+(no===today?'Next game in <b class="cd">--:--:--</b>':'This was game #'+no+'. <a href="#" data-a="today">Back to today&rsquo;s game</a>')+'</p>';tick()}
 function grid(r){var m={w:'\ud83d\udfe9',x:'\ud83d\udfe5',s:'\ud83d\udfe8',k:'\u2b1b'};return r.g.map(function(ix){return m[kind(ix,P)]}).join('')}
-function resText(){var r=rec(no),won=r.g.indexOf(P.a)>=0;return'NLM Daily Game #'+no+' '+(won?r.g.length:'X')+'/6\n'+grid(r)+'\n'+URL0}
+function resText(){var r=rec(no),won=r.g.indexOf(P.a)>=0;return'NLM Guess the Game #'+no+' '+(won?r.g.length:'X')+'/6\n'+grid(r)+'\n'+URL0}
 function guess(ix){var r=rec(no);if(isDone(r,P))return;if(ix>=0&&r.g.indexOf(ix)>=0){msg('You already tried that one.');return}r.g.push(ix);r.t=Date.now();S.r[no]=r;sv();inp.value='';sel=-1;go.disabled=true;closeAc();
 var k=kind(ix,P);msg(k=='s'?'Right series, wrong game.':k=='x'&&!isDone(r,P)?'Nope. Zooming out.':k=='k'&&!isDone(r,P)?'Skipped. Zooming out.':'');draw();if(isDone(r,P)&&r.g.indexOf(P.a)<0)msg('')}
 function closeAc(){ac.classList.add('hide');inp.setAttribute('aria-expanded','false')}
@@ -172,14 +194,14 @@ function copy(t,ok){var done=function(){msg(ok)};if(navigator.clipboard&&navigat
 R.addEventListener('click',function(e){var b=e.target.closest('[data-a],[data-go]');if(!b)return;if(b.dataset.go){e.preventDefault();Q('.md').classList.add('hide');go2(+b.dataset.go);return}var a=b.dataset.a;
 if(a=='skip')guess(-1);else if(a=='stats')stats();else if(a=='arc')archive();else if(a=='close')Q('.md').classList.add('hide');else if(a=='copy')copy(resText(),'Result copied. Paste it wherever.');else if(a=='today'){e.preventDefault();go2(today)}
 else if(a=='share'){try{navigator.share({text:resText()}).catch(function(){})}catch(er){}}
-else if(a=='reddit'){var r=rec(no),w=r.g.indexOf(P.a)>=0;window.open('https://www.reddit.com/r/neonlightsmedia/submit/?type=TEXT&title='+encodeURIComponent('NLM Daily Game #'+no+': '+(w?'got it in '+r.g.length:'missed it')+' '+grid(r))+'&text='+encodeURIComponent(resText()+'\n\nNo spoilers in the title please!'),'_blank','noopener')}});
+else if(a=='reddit'){var r=rec(no),w=r.g.indexOf(P.a)>=0;window.open('https://www.reddit.com/r/neonlightsmedia/submit/?type=TEXT&title='+encodeURIComponent('NLM Guess the Game #'+no+': '+(w?'got it in '+r.g.length:'missed it')+' '+grid(r))+'&text='+encodeURIComponent(resText()+'\n\nNo spoilers in the title please!'),'_blank','noopener')}});
 Q('.md').addEventListener('click',function(e){if(e.target===Q('.md'))Q('.md').classList.add('hide')});
 document.addEventListener('keydown',function(e){if(e.key=='Escape'&&!Q('.md').classList.contains('hide'))Q('.md').classList.add('hide')});
 function go2(n){if(n<1||n>today)n=today;try{history.replaceState(null,'',n===today?location.pathname+location.search:'#'+n)}catch(e){}load(n);var t=R.getBoundingClientRect().top;if(t<0)R.scrollIntoView({block:'start'})}
 var tm=null;function tick(){var el=Q('.res .cd');if(!el)return;var now=new Date(),nx=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1),s=Math.max(0,Math.floor((nx-now)/1000));
 el.textContent=('0'+Math.floor(s/3600)).slice(-2)+':'+('0'+Math.floor(s%3600/60)).slice(-2)+':'+('0'+s%60).slice(-2);if(s===0&&dayNo()>today){Q('.res .nx').innerHTML='A new game is out. <a href="#" data-a="today">Play it</a>';today=dayNo()}}
 setInterval(tick,1000);
-fetch(BASE+'puzzles.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.json()}).then(function(d){D=d;T=d.t;NK=T.map(function(t){return[nm(t[0])].concat((t[2]||[]).map(nm))});today=Math.max(1,dayNo());var h=parseInt((location.hash||'').slice(1),10);load(h>=1&&h<=today?h:today)}).catch(function(){Q('.stage .ld').textContent='Couldn\u2019t load today\u2019s game. Try a refresh.'});
+fetch(BASE+'puzzles.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.json()}).then(function(d){D=d;T=d.t;NK=T.map(function(t){return[nm(t[0])].concat((t[2]||[]).map(nm))});today=Math.max(1,dayNo());var h=parseInt((location.hash||'').slice(1),10);load(h>=1&&h<=today?h:today);pfill()}).catch(function(){Q('.stage .ld').textContent='Couldn\u2019t load today\u2019s game. Try a refresh.'});
 window.addEventListener('hashchange',function(){var h=parseInt(location.hash.slice(1),10);if(D&&h>=1&&h<=today&&h!==no)load(h)});
 })();
 </script>

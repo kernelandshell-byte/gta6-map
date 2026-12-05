@@ -1,0 +1,211 @@
+<style>
+#nlmdg{--pk:#FF009D;--pk2:#f40c9b;--bg:#0b0611;--cd:#140d1d;--ln:#2a2036;--tx:#f3eef8;--mu:#a99bb8;--gr:#2fd07a;--ye:#ffc531;--rd:#ff4d6d;max-width:780px;margin:0 auto;color:var(--tx);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#nlmdg *{box-sizing:border-box}
+#nlmdg button{font:inherit;cursor:pointer}
+#nlmdg .hide{display:none!important}
+#nlmdg .hd{text-align:center;margin:0 0 18px}
+#nlmdg .kick{margin:0 0 6px;font:600 12px/1.2 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--pk2)}
+#nlmdg h1{margin:0;font:700 clamp(34px,6vw,54px)/1 Oswald,Impact,sans-serif;text-transform:uppercase;color:#fff;letter-spacing:.01em}
+#nlmdg .lede{margin:10px auto 0;max-width:560px;color:var(--mu);font-size:15px}
+#nlmdg .pnav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:0 0 18px;min-height:34px}
+#nlmdg .pnav a{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--ln);background:#140d1d;color:var(--mu);font:600 13px/1 Inter,sans-serif;text-decoration:none;white-space:nowrap}
+#nlmdg .pnav a:hover{color:#fff;border-color:#5a4a6c}
+#nlmdg .pnav a.cur{background:var(--pk);border-color:var(--pk);color:#fff}
+#nlmdg .pnav a.ph{color:var(--pk2);border-color:rgba(255,0,157,.45);font-family:Oswald,Impact,sans-serif;font-size:14px;letter-spacing:.03em;text-transform:uppercase}
+#nlmdg .pnav .stk{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;background:#1a1224;color:var(--mu);font:600 13px/1 Inter,sans-serif;white-space:nowrap}
+#nlmdg .pnav .stk b{color:#fff;font-variant-numeric:tabular-nums}
+#nlmdg .pnav .stk .fi{font-size:13px}
+#nlmdg .pnav .stk.on{background:rgba(255,140,0,.14);color:#ffb35c}
+#nlmdg .pnav a.ph.cur{color:#fff}
+@media (max-width:640px){#nlmdg .pnav{gap:5px}#nlmdg .pnav a{height:30px;padding:0 10px;font-size:12.5px}#nlmdg .pnav a.ph{font-size:13px}#nlmdg .pnav .stk{height:30px;font-size:0;padding:0 10px;gap:4px}#nlmdg .pnav .stk b{font-size:13px}#nlmdg .pnav .stk::before{content:'';}}
+
+#nlmdg .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+#nlmdg .no{font:700 18px Oswald,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#fff;margin:0}
+#nlmdg .no small{font:500 13px Inter,sans-serif;color:var(--mu);text-transform:none;letter-spacing:0;margin-left:8px}
+#nlmdg .ib{display:flex;gap:6px}
+#nlmdg .ib button{display:inline-flex;align-items:center;gap:6px;background:#1a1224;border:1px solid var(--ln);border-radius:10px;color:var(--tx);padding:7px 11px;font-size:13px;font-weight:600}
+#nlmdg .ib button:hover,#nlmdg .ib button:focus-visible{border-color:var(--pk)}
+#nlmdg .ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nlmdg .stage{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#120a1a;border:1px solid var(--ln);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,0,157,.08)}
+#nlmdg .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1),opacity .3s;opacity:0;-webkit-user-drag:none;user-select:none}
+#nlmdg .stage img.on{opacity:1}
+#nlmdg .stage.pix{aspect-ratio:2/3;max-width:340px;margin:0 auto}
+#nlmdg .stage.pix canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;transition:opacity .3s}
+#nlmdg .stage.pix canvas.on{opacity:1}
+@media (max-width:640px){#nlmdg .stage.pix{max-width:280px;margin:0 auto}}
+#nlmdg .stage .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:14px}
+#nlmdg .zl{position:absolute;left:10px;top:10px;background:rgba(8,4,12,.78);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px 10px;font:700 12px Inter,sans-serif;color:#fff;letter-spacing:.03em;pointer-events:none}
+#nlmdg .pips{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}
+#nlmdg .pips i{width:34px;height:8px;border-radius:4px;background:#2a2036}
+#nlmdg .pips i.x{background:var(--rd)}#nlmdg .pips i.s{background:var(--ye)}#nlmdg .pips i.k{background:#5b5068}#nlmdg .pips i.w{background:var(--gr)}
+#nlmdg .clues{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:34px;margin:10px 0 4px}
+#nlmdg .clue{display:inline-flex;align-items:baseline;gap:6px;background:#1a1224;border:1px solid var(--ln);border-radius:999px;padding:5px 12px;font-size:14px}
+#nlmdg .clue b{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--pk2)}
+#nlmdg .clue.lock{color:#6f6480;border-style:dashed}
+@media (max-width:640px){#nlmdg .clues{display:grid;grid-template-columns:1fr 1fr;gap:6px}#nlmdg .clue{justify-content:center;font-size:13px;padding:5px 8px;min-width:0;overflow-wrap:anywhere;text-align:center}#nlmdg .clue b{font-size:10px}#nlmdg .clue.lock span{display:none}#nlmdg .clue.lock b::after{content:' \1F512';filter:grayscale(1);opacity:.6}}
+#nlmdg .gf{position:relative;display:flex;gap:8px;margin:12px 0 0}
+#nlmdg .gf input{flex:1;min-width:0;background:#0f0916;border:1px solid var(--ln);border-radius:12px;color:#fff;padding:12px 14px;font:500 16px Inter,sans-serif;outline:none}
+#nlmdg .gf input:focus{border-color:var(--pk);box-shadow:0 0 0 3px rgba(255,0,157,.18)}
+#nlmdg .gf .go{background:var(--pk);border:0;border-radius:12px;color:#fff;padding:0 18px;font-weight:700}
+#nlmdg .gf .go:disabled{opacity:.45;cursor:default}
+#nlmdg .gf .sk{background:#1a1224;border:1px solid var(--ln);border-radius:12px;color:var(--mu);padding:0 14px;font-weight:600}
+#nlmdg .gf .sk:hover{color:#fff}
+#nlmdg .ac{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:5;margin:0;padding:6px;list-style:none;background:#1a1224;border:1px solid #3a2d4a;border-radius:12px;box-shadow:0 -12px 32px rgba(0,0,0,.5);max-height:290px;overflow:auto}
+#nlmdg .ac li{padding:9px 10px;border-radius:8px;cursor:pointer;font-size:15px}
+#nlmdg .ac li.on,#nlmdg .ac li:hover{background:rgba(255,0,157,.16)}
+#nlmdg .ac li mark{background:none;color:var(--pk2);font-weight:700}
+#nlmdg .ac li.none{color:var(--mu);cursor:default;background:none}
+#nlmdg .gl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+#nlmdg .gl li{display:flex;align-items:center;gap:10px;background:#120b19;border:1px solid var(--ln);border-radius:10px;padding:8px 12px;font-size:15px}
+#nlmdg .gl li .t{flex:1;min-width:0}
+#nlmdg .gl li em{font-style:normal;font-size:12px;color:var(--mu)}
+#nlmdg .gl .ic{flex:none;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 13px Inter,sans-serif;color:#0b0611}
+#nlmdg .gl .x .ic{background:var(--rd)}#nlmdg .gl .s .ic{background:var(--ye)}#nlmdg .gl .k .ic{background:#5b5068;color:#fff}#nlmdg .gl .w .ic{background:var(--gr)}
+#nlmdg .res{margin:16px 0 0;background:linear-gradient(160deg,#1c1028,#120a19);border:1px solid #3a2550;border-radius:16px;padding:18px;text-align:center}
+#nlmdg .res h2{margin:0;font:700 30px/1.05 Oswald,Impact,sans-serif;text-transform:uppercase;color:var(--pk2)}
+#nlmdg .res .ans{margin:8px 0 2px;font:700 22px/1.2 Oswald,Impact,sans-serif;text-transform:uppercase;color:#fff}
+#nlmdg .res .meta{margin:0;color:var(--mu);font-size:14px}
+#nlmdg .res .grid{margin:12px 0 0;font-size:22px;letter-spacing:3px}
+#nlmdg .res .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 0}
+#nlmdg .res .acts button,#nlmdg .res .acts a{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:9px 14px;font:700 14px Inter,sans-serif;text-decoration:none;border:1px solid var(--ln);background:#1a1224;color:#fff}
+#nlmdg .res .acts .pr{background:var(--pk);border-color:var(--pk)}
+#nlmdg .res .acts .rd{border-color:#FF4500}
+#nlmdg .res .acts svg{width:16px;height:16px}
+#nlmdg .res .nx{margin:14px 0 0;color:var(--mu);font-size:14px}
+#nlmdg .res .nx b{color:#fff;font-variant-numeric:tabular-nums}
+#nlmdg .res .nx a{color:var(--pk2)}
+#nlmdg .note{min-height:22px;margin:8px 0 0;text-align:center;color:var(--ye);font-size:14px}
+#nlmdg .md{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,2,10,.84);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#nlmdg .md>div{position:relative;width:min(520px,100%);max-height:calc(100% - 20px);overflow:auto;background:#140d1d;border:1px solid var(--ln);border-radius:16px;padding:20px}
+#nlmdg .md h3{margin:0 0 12px;font:700 24px Oswald,Impact,sans-serif;text-transform:uppercase;color:var(--pk2)}
+#nlmdg .md .cl{position:absolute;right:10px;top:10px;background:none;border:0;color:var(--mu);font-size:24px;line-height:1;padding:6px}
+#nlmdg .stt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin:0 0 14px}
+#nlmdg .stt b{display:block;font:700 28px Oswald,Impact,sans-serif;color:#fff}
+#nlmdg .stt span{font-size:12px;color:var(--mu)}
+#nlmdg .dist{display:grid;gap:5px}
+#nlmdg .dist div{display:flex;align-items:center;gap:8px;font-size:13px}
+#nlmdg .dist i{display:block;height:20px;min-width:24px;border-radius:5px;background:#3a2d4a;color:#fff;font-style:normal;font-weight:700;text-align:right;padding:0 7px;line-height:20px}
+#nlmdg .dist i.me{background:var(--pk)}
+#nlmdg .arc{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+#nlmdg .arc button{background:#1a1224;border:1px solid var(--ln);border-radius:9px;color:#fff;padding:9px 0;font-weight:700}
+#nlmdg .arc button.w{border-color:var(--gr);color:var(--gr)}#nlmdg .arc button.l{border-color:var(--rd);color:var(--rd)}#nlmdg .arc button.p{border-color:var(--ye)}
+#nlmdg .arc button.cur{background:var(--pk);border-color:var(--pk);color:#fff}
+#nlmdg .info{margin:36px 0 0;color:#cfc7da;font-size:16px}
+#nlmdg .info h2{margin:28px 0 8px;font:700 24px Oswald,Impact,sans-serif;text-transform:uppercase;color:#fff}
+#nlmdg .info p{margin:0 0 12px}
+#nlmdg .info a{color:var(--pk2)}
+@media (max-width:640px){#nlmdg .stage{border-radius:12px;margin:0 -4px}#nlmdg .ib button span{display:none}#nlmdg .ib button{padding:8px 10px}#nlmdg .pips i{width:30px}#nlmdg .gf .sk{padding:0 11px}#nlmdg .gf .go{padding:0 14px}#nlmdg .res h2{font-size:26px}#nlmdg .md{align-items:flex-end;padding:0}#nlmdg .md>div{border-radius:16px 16px 0 0;max-height:85vh}}
+</style>
+<div id="nlmdg">
+<nav class="pnav" aria-label="NLM Play games"><a class="ph" href="/play">NLM Play</a><a href="/daily-game">Guess the Game</a><a href="/pixel-cover" class="cur" aria-current="page">Pixel Cover</a><a href="/release-order">Release Order</a><span class="stk" title="Days in a row you finished at least one NLM Play game"><span class="fi">&#x1F525;</span> <b>0</b> day streak</span></nav>
+<header class="hd">
+<p class="kick">NLM Play &middot; Daily game</p>
+<h1>Pixel cover</h1>
+<p class="lede">A game&rsquo;s cover art, crushed down to a handful of pixels. Six guesses, and every miss sharpens the picture and hands you a clue.</p>
+</header>
+<div class="top"><p class="no">Game #<span class="num">&hellip;</span><small class="dt">Today</small></p>
+<div class="ib"><button type="button" data-a="arc" aria-label="Past games"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Past games</span></button><button type="button" data-a="stats" aria-label="Your stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></button></div></div>
+<div class="stage pix"><div class="ld">Loading today&rsquo;s cover&hellip;</div><canvas width="400" height="600" role="img" aria-label="Pixelated cover of a mystery game"></canvas><span class="zl hide"></span></div>
+<div class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="clues" aria-live="polite"><span class="clue lock"><b>Year</b><span>after miss 1</span></span><span class="clue lock"><b>Genre</b><span>after miss 2</span></span><span class="clue lock"><b>Developer</b><span>after miss 3</span></span><span class="clue lock"><b>Starts with</b><span>after miss 4</span></span></div>
+<form class="gf" autocomplete="off"><ul class="ac hide" role="listbox"></ul><input type="text" placeholder="Type a game&hellip;" aria-label="Your guess" role="combobox" aria-expanded="false" spellcheck="false"><button type="submit" class="go" disabled>Guess</button><button type="button" class="sk" data-a="skip">Skip</button></form>
+<p class="note" aria-live="polite"></p>
+<ol class="gl"></ol>
+<div class="res hide" aria-live="polite"></div>
+<div class="md hide" role="dialog" aria-modal="true"><div><button type="button" class="cl" data-a="close" aria-label="Close">&times;</button><div class="mdc"></div></div></div>
+<section class="info">
+<h2>How to play</h2>
+<p>Every day there&rsquo;s one new game to guess. You start on a cover squashed down to a few chunky pixels. Type a title and pick it from the list. Get it wrong (or hit Skip) and the picture gets sharper and a clue unlocks: first the release year, then the genre, then the developer, then the first letter. After five misses you see the real cover, and you get one last shot.</p>
+<p>A yellow mark means you picked a game from the right series, just not the right one. Results are saved in your browser, so your streak and stats stick around. Missed a day? Past games has every earlier puzzle.</p>
+<h2>Where the covers come from</h2>
+<p>Every picture is the game&rsquo;s official store cover. Yes, the logo is on it, which is why the first few steps are so blocky. The pool mixes big 2026 releases with older games people still play, and it never uses the same game as today&rsquo;s Guess the Game. A new cover drops every day at midnight UTC.</p>
+<h2>Share it</h2>
+<p>When you&rsquo;re done you can copy a spoiler-free result, or post it straight to <a href="https://www.reddit.com/r/neonlightsmedia/" target="_blank" rel="noopener">r/neonlightsmedia</a> and see how everyone else did. Into ranking games instead? Try the <a href="/tier-list-maker">tier list maker</a>.</p>
+</section>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NLM Pixel Cover","url":"https://www.neonlightsmedia.com/pixel-cover","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A free daily guessing game: name the video game from its pixelated cover art, with six guesses and a sharper picture and a clue after every miss.","publisher":{"@type":"Organization","name":"NeonLightsMedia","url":"https://www.neonlightsmedia.com/"}}</script>
+</div>
+<script>
+(function(){
+var R=document.getElementById('nlmdg');if(!R||R.dataset.on)return;R.dataset.on=1;
+var BASE='https://kernelandshell-byte.github.io/gta6-map/dg/',KEY='nlmpc:v1',URL0='https://www.neonlightsmedia.com/pixel-cover',PX=[8,12,18,28,48,0],cim=null;
+function Q(s,e){return(e||R).querySelector(s)}function QA(s,e){return Array.prototype.slice.call((e||R).querySelectorAll(s))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ld(){try{var o=JSON.parse(localStorage.getItem(KEY));if(o&&o.r)return o}catch(e){}return{r:{}}}
+var S=ld();function sv(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var D=null,T=[],NK=[],today=1,no=1,P=null,sel=-1,acI=0,acL=[];
+var img=Q('.stage canvas'),inp=Q('.gf input'),ac=Q('.gf .ac'),go=Q('.gf .go');
+function dec(s){var b=atob(s),k='nlm-dg',o='';for(var i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return JSON.parse(decodeURIComponent(escape(o)))}
+var RN={' i ':' 1 ',' ii ':' 2 ',' iii ':' 3 ',' iv ':' 4 ',' v ':' 5 ',' vi ':' 6 ',' vii ':' 7 ',' viii ':' 8 ',' ix ':' 9 ',' x ':' 10 '};
+function nm(s){s=' '+String(s).toLowerCase().replace(/[\u2019']/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ')+' ';for(var k in RN)while(s.indexOf(k)>=0)s=s.replace(k,RN[k]);return s.replace(/\s+/g,'')}
+
+var PK='nlmplay:v1';function pget(){try{var o=JSON.parse(localStorage.getItem(PK));if(o&&o.d)return o}catch(e){}return{d:{}}}
+function pdone(e){if(!e)return false;for(var g in e)if(e[g]&&e[g]!='p')return true;return false}
+function pstreak(){var o=pget(),d=new Date(),t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),k=function(x){return new Date(x).toISOString().slice(0,10)},n=0;if(!pdone(o.d[k(t)]))t-=864e5;while(pdone(o.d[k(t)])){n++;t-=864e5}
+var ks=Object.keys(o.d).filter(function(x){return pdone(o.d[x])}).sort(),best=0,run=0,prev=null;ks.forEach(function(x){var tt=Date.parse(x);run=(prev!==null&&tt-prev===864e5)?run+1:1;best=Math.max(best,run);prev=tt});return{cur:n,best:best}}
+function pfill(){var s=pstreak();QA('.pnav .stk').forEach(function(el){el.querySelector('b').textContent=s.cur;el.classList.toggle('on',s.cur>0);el.lastChild.nodeValue=s.cur==1?' day streak':' day streak'})}
+function pmark(g,v,date){var o=pget();o.d[date]=o.d[date]||{};var c=o.d[date][g];if(c&&c!='p'&&v=='p')return;o.d[date][g]=v;try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}pfill()}
+function dateOf(n){var s=D.s.split('-');return new Date(Date.UTC(+s[0],+s[1]-1,+s[2]+n-1)).toISOString().slice(0,10)}
+
+function dayNo(){var s=D.s.split('-');return Math.floor((Date.now()-Date.UTC(+s[0],+s[1]-1,+s[2]))/864e5)+1}
+function pz(n){return dec(D.p[(n-1)%D.p.length])}
+function drawPix(i){if(!cim||!cim.complete||!cim.naturalWidth)return;var c=img,x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);if(!PX[i]){x.imageSmoothingEnabled=true;x.drawImage(cim,0,0,W,H);return}var w=PX[i],h=Math.round(w*1.5),t=document.createElement('canvas');t.width=w;t.height=h;var tx=t.getContext('2d');tx.imageSmoothingEnabled=true;tx.drawImage(cim,0,0,w,h);x.imageSmoothingEnabled=false;x.drawImage(t,0,0,w,h,0,0,W,H)}
+function zs(i){var m=P.z||5;return i>=5?1:Math.round(Math.pow(m,(5-i)/5)*100)/100}
+function rec(n){return S.r[n]||{g:[]}}
+function isDone(r,p){return r.g.indexOf(p.a)>=0||r.g.length>=6}
+function kind(ix,p){if(ix===p.a)return'w';if(ix<0)return'k';var s=T[ix][1];return s&&s===T[p.a][1]?'s':'x'}
+function fmtDate(n){var s=D.s.split('-'),d=new Date(Date.UTC(+s[0],+s[1]-1,+s[2]+n-1));return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}
+function msg(t){Q('.note').textContent=t||''}
+function load(n){no=n;P=pz(n);sel=-1;inp.value='';msg('');closeAc();Q('.num').textContent=n;Q('.dt').textContent=n===today?'Today':fmtDate(n);
+img.classList.remove('on');Q('.stage .ld').classList.remove('hide');cim=new Image();cim.crossOrigin='anonymous';cim.onload=function(){Q('.stage .ld').classList.add('hide');img.classList.add('on');draw()};cim.src=BASE+'c/'+P.i+'.webp';draw()}
+function draw(){var r=rec(no),done=isDone(r,P),won=r.g.indexOf(P.a)>=0,miss=r.g.length-(won?1:0),z=done?1:zs(r.g.length);
+var st=done?5:Math.min(r.g.length,5);drawPix(st);var zl=Q('.zl');zl.textContent=st<5?'Step '+(st+1)+' of 6':'Full cover';zl.classList.remove('hide');
+QA('.pips i').forEach(function(e,i){e.className=i<r.g.length?kind(r.g[i],P):''});
+var cl=[['Year',P.y],['Genre',P.g],['Developer',P.d],['Starts with',(function(t){t=t.replace(/^the /i,'');var n=t.split(/\s+/).length;return t.charAt(0).toUpperCase()+' \u00b7 '+n+' word'+(n>1?'s':'')})(T[P.a][0])]];
+Q('.clues').innerHTML=cl.map(function(c,i){var open=done||miss>i;return'<span class="clue'+(open?'':' lock')+'"><b>'+c[0]+'</b>'+(open?esc(c[1]):'<span>after miss '+(i+1)+'</span>')+'</span>'}).join('');
+Q('.gl').innerHTML=r.g.map(function(ix){var k=kind(ix,P);return'<li class="'+k+'"><span class="ic">'+(k=='w'?'\u2713':k=='k'?'\u2192':k=='s'?'~':'\u2715')+'</span><span class="t">'+(ix<0?'Skipped':esc(T[ix][0]))+'</span>'+(k=='s'?'<em>right series</em>':'')+'</li>'}).join('');
+Q('.gf').classList.toggle('hide',done);if(no===today&&r.g.length)pmark('pc',done?(won?'w'+r.g.length:'x'):'p',dateOf(no));
+var rs=Q('.res');if(!done){rs.classList.add('hide');return}rs.classList.remove('hide');
+var g=grid(r);rs.innerHTML='<h2>'+(won?(r.g.length==1?'First try. Show-off.':'Got it in '+r.g.length):'Not this time')+'</h2><p class="ans">'+esc(T[P.a][0])+'</p><p class="meta">'+esc(P.y+' \u00b7 '+P.d)+'</p><p class="grid" aria-label="Your guesses">'+g+'</p><div class="acts"><button type="button" class="pr" data-a="copy">Copy result</button>'+(navigator.share&&matchMedia('(pointer:coarse)').matches?'<button type="button" data-a="share">Share</button>':'')+'<button type="button" class="rd" data-a="reddit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FF4500"/><path d="M7.5 13.2c1.2 1.5 2.7 2.2 4.5 2.2s3.3-.7 4.5-2.2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Post on r/neonlightsmedia</button></div><p class="nx">'+(no===today?'Next game in <b class="cd">--:--:--</b>':'This was game #'+no+'. <a href="#" data-a="today">Back to today&rsquo;s game</a>')+'</p>';tick()}
+function grid(r){var m={w:'\ud83d\udfe9',x:'\ud83d\udfe5',s:'\ud83d\udfe8',k:'\u2b1b'};return r.g.map(function(ix){return m[kind(ix,P)]}).join('')}
+function resText(){var r=rec(no),won=r.g.indexOf(P.a)>=0;return'NLM Pixel Cover #'+no+' '+(won?r.g.length:'X')+'/6\n'+grid(r)+'\n'+URL0}
+function guess(ix){var r=rec(no);if(isDone(r,P))return;if(ix>=0&&r.g.indexOf(ix)>=0){msg('You already tried that one.');return}r.g.push(ix);r.t=Date.now();S.r[no]=r;sv();inp.value='';sel=-1;go.disabled=true;closeAc();
+var k=kind(ix,P);msg(k=='s'?'Right series, wrong game.':k=='x'&&!isDone(r,P)?'Nope. Sharpening it up.':k=='k'&&!isDone(r,P)?'Skipped. Sharpening it up.':'');draw();if(isDone(r,P)&&r.g.indexOf(P.a)<0)msg('')}
+function closeAc(){ac.classList.add('hide');inp.setAttribute('aria-expanded','false')}
+function search(q){var n=nm(q);if(n.length<1)return[];var used=rec(no).g,a=[],b=[];for(var i=0;i<T.length;i++){if(used.indexOf(i)>=0)continue;var ks=NK[i],hit=-1;for(var j=0;j<ks.length;j++){var p=ks[j].indexOf(n);if(p===0){hit=0;break}if(p>0&&hit<0)hit=1}if(hit===0)a.push(i);else if(hit===1)b.push(i)}
+var f=function(x,y){return T[x][0].length-T[y][0].length};return a.sort(f).concat(b.sort(f)).slice(0,8)}
+function hl(s,q){var i=s.toLowerCase().indexOf(q.toLowerCase().trim());return i<0||!q.trim()?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.trim().length))+'</mark>'+esc(s.slice(i+q.trim().length))}
+function showAc(){var q=inp.value;acL=search(q);acI=0;sel=-1;go.disabled=true;
+for(var i=0;i<T.length;i++)if(nm(T[i][0])===nm(q)&&rec(no).g.indexOf(i)<0){sel=i;go.disabled=false}
+if(!q.trim()){closeAc();return}
+ac.innerHTML=acL.length?acL.map(function(ix,i){return'<li role="option" data-i="'+ix+'"'+(i===acI?' class="on"':'')+'>'+hl(T[ix][0],q)+'</li>'}).join(''):'<li class="none">No match. Try another name or Skip.</li>';ac.classList.remove('hide');inp.setAttribute('aria-expanded','true')}
+function pick(ix){sel=ix;inp.value=T[ix][0];go.disabled=false;closeAc()}
+inp.addEventListener('input',showAc);inp.addEventListener('focus',function(){if(inp.value.trim()&&sel<0)showAc()});
+inp.addEventListener('keydown',function(e){var open=!ac.classList.contains('hide')&&acL.length;
+if(e.key=='ArrowDown'&&open){e.preventDefault();acI=(acI+1)%acL.length}else if(e.key=='ArrowUp'&&open){e.preventDefault();acI=(acI-1+acL.length)%acL.length}else if(e.key=='Enter'){e.preventDefault();if(open){pick(acL[acI]);guess(sel)}else if(sel>=0)guess(sel);return}else if(e.key=='Escape'){closeAc();return}else return;
+QA('li',ac).forEach(function(li,i){li.classList.toggle('on',i===acI);if(i===acI&&li.scrollIntoView)li.scrollIntoView({block:'nearest'})})});
+ac.addEventListener('mousedown',function(e){e.preventDefault()});ac.addEventListener('click',function(e){var li=e.target.closest('li[data-i]');if(li){pick(+li.dataset.i);inp.focus()}});
+document.addEventListener('click',function(e){if(!e.target.closest('#nlmdg .gf'))closeAc()});
+Q('.gf').addEventListener('submit',function(e){e.preventDefault();if(sel>=0)guess(sel);else if(acL.length&&inp.value.trim()){pick(acL[0]);guess(sel)}});
+function modal(h){Q('.mdc').innerHTML=h;Q('.md').classList.remove('hide');var c=Q('.md .cl');if(c)c.focus()}
+function stats(){var ks=Object.keys(S.r).map(Number).filter(function(n){return n<=today}),pl=0,wn=0,dist=[0,0,0,0,0,0],cur=0,best=0,run=0;
+ks.sort(function(a,b){return a-b});var res={};ks.forEach(function(n){var p=pz(n),r=S.r[n];if(!isDone(r,p))return;pl++;var w=r.g.indexOf(p.a)>=0;res[n]=w;if(w){wn++;dist[r.g.length-1]++}});
+for(var n=1;n<=today;n++){if(res[n]===true){run++;best=Math.max(best,run)}else if(res[n]===false||n<today)run=0}
+cur=run;var mx=Math.max.apply(null,dist.concat([1]));var me=rec(today).g;var meW=me.indexOf(pz(today).a)>=0?me.length:0;
+modal('<h3>Your stats</h3><div class="stt"><div><b>'+pl+'</b><span>Played</span></div><div><b>'+(pl?Math.round(100*wn/pl):0)+'%</b><span>Won</span></div><div><b>'+cur+'</b><span>Streak</span></div><div><b>'+best+'</b><span>Best streak</span></div></div><div class="dist">'+dist.map(function(c,i){return'<div><span>'+(i+1)+'</span><i'+(meW===i+1?' class="me"':'')+' style="width:'+Math.max(8,Math.round(100*c/mx))+'%">'+c+'</i></div>'}).join('')+'</div><p style="margin:12px 0 0;color:#a99bb8;font-size:13px">Streaks count days you won in a row, using the daily game for each date.</p>')}
+function archive(){var h='';for(var n=today;n>=1;n--){var p=pz(n),r=S.r[n],c=r?(isDone(r,p)?(r.g.indexOf(p.a)>=0?'w':'l'):'p'):'';h+='<button type="button" data-go="'+n+'" class="'+c+(n===no?' cur':'')+'" aria-label="Game '+n+'">'+n+'</button>'}
+modal('<h3>Past games</h3><p style="margin:0 0 12px;color:#a99bb8;font-size:14px">Green is a win, red a miss, yellow still in progress.</p><div class="arc">'+h+'</div>')}
+function copy(t,ok){var done=function(){msg(ok)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fb()});else fb();function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){msg('Couldn\u2019t copy, sorry.')}ta.remove()}}
+R.addEventListener('click',function(e){var b=e.target.closest('[data-a],[data-go]');if(!b)return;if(b.dataset.go){e.preventDefault();Q('.md').classList.add('hide');go2(+b.dataset.go);return}var a=b.dataset.a;
+if(a=='skip')guess(-1);else if(a=='stats')stats();else if(a=='arc')archive();else if(a=='close')Q('.md').classList.add('hide');else if(a=='copy')copy(resText(),'Result copied. Paste it wherever.');else if(a=='today'){e.preventDefault();go2(today)}
+else if(a=='share'){try{navigator.share({text:resText()}).catch(function(){})}catch(er){}}
+else if(a=='reddit'){var r=rec(no),w=r.g.indexOf(P.a)>=0;window.open('https://www.reddit.com/r/neonlightsmedia/submit/?type=TEXT&title='+encodeURIComponent('NLM Pixel Cover #'+no+': '+(w?'got it in '+r.g.length:'missed it')+' '+grid(r))+'&text='+encodeURIComponent(resText()+'\n\nNo spoilers in the title please!'),'_blank','noopener')}});
+Q('.md').addEventListener('click',function(e){if(e.target===Q('.md'))Q('.md').classList.add('hide')});
+document.addEventListener('keydown',function(e){if(e.key=='Escape'&&!Q('.md').classList.contains('hide'))Q('.md').classList.add('hide')});
+function go2(n){if(n<1||n>today)n=today;try{history.replaceState(null,'',n===today?location.pathname+location.search:'#'+n)}catch(e){}load(n);var t=R.getBoundingClientRect().top;if(t<0)R.scrollIntoView({block:'start'})}
+var tm=null;function tick(){var el=Q('.res .cd');if(!el)return;var now=new Date(),nx=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1),s=Math.max(0,Math.floor((nx-now)/1000));
+el.textContent=('0'+Math.floor(s/3600)).slice(-2)+':'+('0'+Math.floor(s%3600/60)).slice(-2)+':'+('0'+s%60).slice(-2);if(s===0&&dayNo()>today){Q('.res .nx').innerHTML='A new game is out. <a href="#" data-a="today">Play it</a>';today=dayNo()}}
+setInterval(tick,1000);
+fetch(BASE+'covers.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.json()}).then(function(d){D=d;T=d.t;NK=T.map(function(t){return[nm(t[0])].concat((t[2]||[]).map(nm))});today=Math.max(1,dayNo());var h=parseInt((location.hash||'').slice(1),10);load(h>=1&&h<=today?h:today);pfill()}).catch(function(){Q('.stage .ld').textContent='Couldn\u2019t load today\u2019s cover. Try a refresh.'});
+window.addEventListener('hashchange',function(){var h=parseInt(location.hash.slice(1),10);if(D&&h>=1&&h<=today&&h!==no)load(h)});
+})();
+</script>

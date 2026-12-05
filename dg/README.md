@@ -1,4 +1,8 @@
-# NLM Daily Game
+# NLM Play (daily games)
+
+Hub: neonlightsmedia.com/play. Games: /daily-game (Guess the Game, `puzzles.json`, frames in `i/`), /pixel-cover (`covers.json`, covers in `c/`), /release-order (`ro.json`). Blocks: `block.html` (Guess the Game), `block_cover.html`, `block_ro.html`, `block_hub.html`. All three games share the streak key `nlmplay:v1` in localStorage. Every schedule starts 2026-12-05 and wraps after 135 days.
+
+## Guess the Game
 
 Daily "guess the game" for neonlightsmedia.com/daily-game.
 
