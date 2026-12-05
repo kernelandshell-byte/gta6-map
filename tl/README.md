@@ -13,3 +13,7 @@ Images used by the NeonLightsMedia tier list maker (neonlightsmedia.com/tier-lis
 - `og.jpg`: social preview image for the tier list maker page.
 
 All game art belongs to its owners. Fan project, not affiliated with any of them.
+
+## Updating rosters
+
+Saved lists and share links store each item by its position in the preset's list. When a game adds a hero, agent or gun, add it to the end of that preset's list (and name its image with the next number), never in the middle, or existing lists and links will point at the wrong items.
