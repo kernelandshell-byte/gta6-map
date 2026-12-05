@@ -7,13 +7,13 @@ if(!document.getElementById('nlmdg-card-css')){var st=document.createElement('st
 '.nlmdg-card a.nlmdg-c{display:flex;align-items:center;gap:18px;height:132px;box-sizing:border-box;padding:0 18px 0 0;background:linear-gradient(120deg,#1c1028,#120a19);border:1px solid #3a2550;border-radius:14px;overflow:hidden;text-decoration:none!important;color:#f3eef8!important;transition:border-color .2s,box-shadow .2s}'+
 '.nlmdg-card a.nlmdg-c:hover{border-color:#FF009D;box-shadow:0 8px 28px rgba(255,0,157,.18)}'+
 '.nlmdg-card .im{flex:none;position:relative;width:233px;height:130px;background:#120a1a no-repeat;overflow:hidden}'+
-'.nlmdg-card .im i{position:absolute;left:8px;top:8px;z-index:2;background:rgba(8,4,12,.8);border-radius:999px;padding:2px 8px;font:700 11px/1.4 Inter,sans-serif;font-style:normal;color:#fff}'+
+'.nlmdg-card .im i{position:absolute;left:8px;top:8px;z-index:2;background:rgba(8,4,12,.8);border-radius:999px;padding:2px 8px;font:700 11px/1.4 Inter,"NLM Inter A","NLM Inter R",sans-serif;font-style:normal;color:#fff}'+
 '.nlmdg-card .im canvas{position:absolute;left:50%;top:0;height:130px;width:87px;margin-left:-43px;image-rendering:pixelated}'+
 '.nlmdg-card .five{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 8px}'+
 '.nlmdg-card .five span{flex:0 1 40px;aspect-ratio:2/3;border-radius:4px;background:#241634 center/cover no-repeat;box-shadow:0 3px 10px rgba(0,0,0,.5)}'+
-'.nlmdg-card .tx{display:flex;flex-direction:column;gap:3px;min-width:0;font-family:Inter,sans-serif}'+
-'.nlmdg-card .k{font:600 11px/1.2 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f40c9b}'+
-'.nlmdg-card b{font:700 22px/1.1 Oswald,Impact,sans-serif;text-transform:uppercase;color:#fff;letter-spacing:.01em}'+
+'.nlmdg-card .tx{display:flex;flex-direction:column;gap:3px;min-width:0;font-family:Inter,"NLM Inter A","NLM Inter R",sans-serif}'+
+'.nlmdg-card .k{font:600 11px/1.2 Inter,"NLM Inter A","NLM Inter R",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f40c9b}'+
+'.nlmdg-card b{font:700 22px/1.1 Oswald,"NLM Oswald A","NLM Oswald R",Impact,sans-serif;text-transform:uppercase;color:#fff;letter-spacing:.01em}'+
 '.nlmdg-card .s{font-size:14px;line-height:1.35;color:#a99bb8}'+
 '.nlmdg-card .go{margin-top:4px;font-size:14px;font-weight:700;color:#FF009D}'+
 '@media (max-width:560px){.nlmdg-card a.nlmdg-c{gap:12px;padding-right:12px}.nlmdg-card .im{width:150px}.nlmdg-card .five{gap:3px;padding:0 5px}.nlmdg-card b{font-size:18px}.nlmdg-card .s{display:none}}';

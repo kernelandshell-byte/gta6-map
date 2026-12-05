@@ -16,3 +16,7 @@ Daily "guess the game" for neonlightsmedia.com/daily-game.
 Never reorder or remove existing puzzles in `p`; only append. Changing the order changes past days and breaks people's saved results.
 
 Frames are taken from each game's official trailer; all game imagery belongs to its respective owners.
+
+## Build
+
+`python3 gen.py && python3 gen2.py`, then `python3 fontfix.py out/block_*.html out/card.js`. fontfix adds the fallback font families ("NLM Oswald A/R", "NLM Inter A/R") that are defined in the Squarespace custom CSS, so text keeps its size while the webfonts load.
