@@ -10,6 +10,9 @@ Images used by the NeonLightsMedia tier list maker (neonlightsmedia.com/tier-lis
 - `val/`: Valorant agent art, © Riot Games.
 - `ow/`: Overwatch hero portraits, © Blizzard Entertainment.
 - `pkm/`: Pokémon official artwork, © Nintendo / Game Freak / The Pokémon Company.
+- `dl/`: Deadlock hero cards, © Valve.
+- `cs2/`: Counter-Strike 2 map screenshots, © Valve (via ghostcap-gaming/cs2-map-images).
+- `gta/`: GTA VI character art, © Rockstar Games.
 - `og.jpg`: social preview image for the tier list maker page.
 
 All game art belongs to its owners. Fan project, not affiliated with any of them.
