@@ -13,6 +13,10 @@ Images used by the NeonLightsMedia tier list maker (neonlightsmedia.com/tier-lis
 - `dl/`: Deadlock hero cards, © Valve.
 - `cs2/`: Counter-Strike 2 map screenshots, © Valve (via ghostcap-gaming/cs2-map-images).
 - `gta/`: GTA VI character art, © Rockstar Games.
+- `lol/`: League of Legends champion loading art, © Riot Games.
+- `dota/`: Dota 2 hero portraits, © Valve.
+- `ssb/`: Super Smash Bros. Ultimate fighter renders, © Nintendo and the fighters' owners.
+- `k151/`: Pokémon official artwork for the original 151, © Nintendo / Game Freak / The Pokémon Company.
 - `og.jpg`: social preview image for the tier list maker page.
 
 All game art belongs to its owners. Fan project, not affiliated with any of them.

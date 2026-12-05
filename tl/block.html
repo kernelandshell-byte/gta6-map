@@ -33,6 +33,11 @@
 #nlmtl .prog b{color:var(--tx)}
 #nlmtl .rd{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--ln);border-radius:999px;color:var(--mu);padding:5px 11px 5px 7px;font-size:12.5px;font-weight:600;white-space:nowrap;transition:color .15s,border-color .15s}
 #nlmtl .rd:hover,#nlmtl .rd:focus-visible{color:var(--tx);border-color:#FF4500}
+#nlmtl .rd.cp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+#nlmtl .rd.cp:hover,#nlmtl .rd.cp:focus-visible{border-color:var(--pk)}
+#nlmtl .h2h{display:inline-flex;align-items:center;gap:7px;background:rgba(255,0,157,.1);border:1px solid rgba(255,0,157,.55);border-radius:10px;color:#fff;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap;transition:background .15s,border-color .15s}
+#nlmtl .h2h svg{width:16px;height:16px;fill:none;stroke:var(--pk);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nlmtl .h2h:hover,#nlmtl .h2h:focus-visible{background:rgba(255,0,157,.2);border-color:var(--pk)}
 #nlmtl .note{min-height:20px;font-size:13px;color:var(--pk);margin:0 0 6px}
 /* layout */
 #nlmtl .wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
@@ -155,13 +160,40 @@
 #nlmtl .rankgrid.many .k-map,#nlmtl .rankgrid.many .slot.k-map{width:calc((100% - 50px)/6)}
 #nlmtl .rankgrid .k-port,#nlmtl .rankgrid .slot.k-port{width:calc((100% - 40px)/5);height:auto;aspect-ratio:2/3}
 #nlmtl .rankgrid.many .k-port,#nlmtl .rankgrid.many .slot.k-port{width:calc((100% - 70px)/8)}
-#nlmtl .ps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;overflow:visible}
+#nlmtl .ps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;overflow:visible}
 #nlmtl .ps button{width:auto;height:76px;font-size:12px}
 #nlmtl .ps button span{padding:18px 8px 7px}
-@media (max-width:1060px){#nlmtl .ps{display:flex;overflow-x:auto;justify-content:flex-start}#nlmtl .ps button{width:124px;flex:0 0 auto}}
+@media (max-width:1060px){#nlmtl .ps{display:grid;grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:124px;overflow-x:auto;justify-content:start}#nlmtl .ps button{width:auto}}
 #nlmtl .ps button em{position:absolute;top:6px;right:6px;z-index:1;font-style:normal;font-size:10.5px;font-weight:700;color:#fff;background:rgba(7,3,13,.72);border-radius:999px;padding:2px 7px}
 #nlmtlp{--pk:#FF009D;--bg3:#231b2e;--ln:#2e2638;--mu:#a59cb0;--tx:#ECE8F0;font-family:Inter,system-ui,sans-serif;color:#ECE8F0;line-height:1.45}
 #nlmtlp *{box-sizing:border-box}
+#nlmtlp .fo{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,2,10,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#nlmtlp .fo.hide{display:none}
+#nlmtlp .fo-in{width:min(640px,100%);max-height:100%;overflow:auto;background:#140d1d;border:1px solid var(--ln);border-radius:18px;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(255,0,157,.15);text-align:center}
+#nlmtlp .fo h3{margin:0;font:700 28px/1.1 Oswald,Impact,sans-serif;text-transform:uppercase;color:var(--pk);letter-spacing:.01em}
+#nlmtlp .fo .fo-s{margin:6px 0 14px;color:var(--mu);font-size:13px}
+#nlmtlp .fo-pb{height:4px;border-radius:4px;background:#2a2036;overflow:hidden;margin:0 0 16px}
+#nlmtlp .fo-pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF009D,#b14dff);transition:width .25s}
+#nlmtlp .fo-row{display:flex;align-items:stretch;justify-content:center;gap:14px}
+#nlmtlp .fo-vs{align-self:center;flex:none;font:700 18px Oswald,Impact,sans-serif;color:var(--mu)}
+#nlmtlp .fo-c{flex:1 1 0;min-width:0;max-width:250px;display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#0b0611;border:2px solid var(--ln);border-radius:14px;padding:8px;color:#fff;font:700 15px/1.25 Inter,sans-serif;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+#nlmtlp .fo-c:hover,#nlmtlp .fo-c:focus-visible{border-color:var(--pk);transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,0,157,.25);outline:none}
+#nlmtlp .fo-c.won{border-color:var(--pk);box-shadow:0 0 0 2px var(--pk)}
+#nlmtlp .fo-i{position:relative;border-radius:9px;overflow:hidden;background:#1a1222;aspect-ratio:1}
+#nlmtlp .fo-i.port,#nlmtlp .fo-i.cover{aspect-ratio:2/3;max-height:46vh}
+#nlmtlp .fo-i.map,#nlmtlp .fo-i.wide{aspect-ratio:16/9}
+#nlmtlp .fo-i.txt{aspect-ratio:auto;min-height:110px;display:flex;align-items:center;justify-content:center;padding:12px;font:700 20px/1.2 Oswald,Impact,sans-serif;text-transform:uppercase;background:linear-gradient(135deg,#2a1838,#14091c)}
+#nlmtlp .fo-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+#nlmtlp .fo-i.sq img,#nlmtlp .fo-i.px img,#nlmtlp .fo-i.wide img,#nlmtlp .fo-i.img img{object-fit:contain;object-position:center;padding:6px}
+#nlmtlp .fo-i.px img{image-rendering:pixelated}
+#nlmtlp .fo-n{padding:0 2px 2px;overflow-wrap:anywhere}
+#nlmtlp .fo-f{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+#nlmtlp .fo-f button{background:#231b2e;border:1px solid var(--ln);border-radius:10px;color:var(--tx);padding:8px 13px;font:600 13px Inter,sans-serif}
+#nlmtlp .fo-f button:hover{border-color:#5a4a6c}
+#nlmtlp .fo-f button:disabled{opacity:.4;cursor:default}
+#nlmtlp .fo-f .go{background:var(--pk);border-color:var(--pk);color:#fff}
+#nlmtlp .fo-k{margin:10px 0 0;color:#6f6480;font-size:12px}
+@media (max-width:640px){#nlmtlp .fo{padding:8px;align-items:flex-start}#nlmtlp .fo-in{padding:16px 12px 12px;margin-top:4px}#nlmtlp .fo h3{font-size:23px}#nlmtlp .fo-row{gap:8px}#nlmtlp .fo-vs{font-size:14px}#nlmtlp .fo-c{padding:6px;font-size:13.5px}#nlmtlp .fo-i.port,#nlmtlp .fo-i.cover{max-height:40vh}#nlmtlp .fo-k{display:none}}
 #nlmtlp button{cursor:pointer}
 #nlmtlp .hide{display:none!important}
 #nlmtlp .abar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:max-content;max-width:calc(100% - 16px);padding:8px 10px;background:rgba(24,17,33,.97);border:1px solid var(--pk);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(255,0,157,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -186,8 +218,8 @@
 #nlmtl .info a{color:var(--pk)}
 @media (max-width:640px){
 #nlmtlp .abar img{order:0}#nlmtlp .abar .an{order:1}#nlmtlp .abar .ax{order:2}#nlmtlp .abar .ab{order:3}
-#nlmtl .ps{flex-wrap:nowrap}
-#nlmtl .ps button{width:118px;height:78px}
+#nlmtl .ps{grid-auto-columns:112px}
+#nlmtl .ps button{width:auto;height:74px}
 #nlmtl .k-port{width:60px;height:90px}
 #nlmtl .k-map{width:112px;height:63px}
 #nlmtl .rankgrid .k-map,#nlmtl .rankgrid .slot.k-map,#nlmtl .rankgrid.many .k-map,#nlmtl .rankgrid.many .slot.k-map{width:calc((100% - 6px)/2)}
@@ -206,7 +238,7 @@
 </style>
 <div id="nlmtl">
 <h1>Tier List Maker</h1>
-<p class="in">Rank your games of 2026, or make a tier list for GTA 6, Marvel Rivals, Valorant, Overwatch, Deadlock, CS2 maps, ARC Raiders, Palworld, Pok&eacute;mon or Isaac. Use tiers or a numbered Top 10 to 100, then save it as an image or send the link.</p>
+<p class="in">Rank your games of 2026, or make a tier list for GTA 6, League of Legends, Marvel Rivals, Valorant, Dota 2, Smash, Pok&eacute;mon and more. Use tiers or a numbered Top 10 to 100, then save it as an image or send the link.</p>
 <div class="ps" role="group" aria-label="Choose a list"></div>
 <div class="bar">
 <input class="ttl" type="text" maxlength="70" aria-label="List title">
@@ -219,7 +251,9 @@
 <div class="modes">
 <div class="seg" role="group" aria-label="List style"><button type="button" data-m="tier">Tiers</button><button type="button" data-m="rank">Ranked</button></div>
 <div class="seg sizes" role="group" aria-label="List length"><button type="button" data-n="10">Top 10</button><button type="button" data-n="25">25</button><button type="button" data-n="50">50</button><button type="button" data-n="100">100</button></div>
+<button type="button" class="h2h" data-a="h2h"><svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5 13 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>Head-to-head</button>
 <span class="prog" aria-live="polite"></span>
+<button type="button" class="rd cp hide" data-a="copyimg"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy image</button>
 <button type="button" class="rd" data-a="reddit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FF4500" stroke="none"/><path d="M7.5 13.2c1.2 1.5 2.7 2.2 4.5 2.2s3.3-.7 4.5-2.2" stroke="#fff"/></svg>Post to r/neonlightsmedia</button>
 </div>
 <div class="note" role="status" aria-live="polite"></div>
@@ -241,26 +275,31 @@
 <div class="info">
 <section><h2>How it works</h2>
 <p>Pick a list at the top. Drag anything from Unranked into a tier, or tap it and choose a tier from the bar that pops up, which is the quickest way on a phone. Switch to Ranked if you want a numbered Top 10, 25, 50 or 100 instead of tiers.</p>
+<p>Can't decide? Head-to-head shows you two at a time and you just pick the better one. It sorts your Ranked list, or finds your top picks from up to 40 things in Unranked (use search or the filters to narrow a big roster down). Stop whenever you like and it keeps what you've sorted so far.</p>
 <p>Everything saves in your browser as you go, so you can close the tab and finish later. Download image gives you a PNG for Reddit, Discord or X, and Copy link sends your exact list to someone else, who can then shuffle it into their own.</p></section>
 <section><h2>What's in each list</h2>
 <ul>
 <li><a href="#goty-2026">Games of 2026</a>: 83 games, from the six Game Awards GOTY nominees to the best-reviewed indies of the year. Missing one? Add it yourself.</li>
 <li><a href="#gta-6-characters">GTA 6</a>: the eight faces Rockstar put front and centre, Jason and Lucia plus the people around them.</li>
+<li><a href="#lol-champions">League of Legends</a>: all 173 champions, filterable by class.</li>
 <li><a href="#marvel-rivals-heroes">Marvel Rivals</a>: all 55 heroes, Nightcrawler included.</li>
 <li><a href="#valorant-agents">Valorant</a>: all 30 agents, sorted by role.</li>
 <li><a href="#overwatch-heroes">Overwatch</a>: all 54 heroes, tank, damage and support.</li>
 <li><a href="#deadlock-heroes">Deadlock</a>: all 44 heroes on the current roster.</li>
+<li><a href="#dota-2-heroes">Dota 2</a>: all 127 heroes, Largo included, sorted by main attribute.</li>
 <li><a href="#cs2-maps">Counter-Strike 2</a>: the seven Active Duty maps, with Cache back in the pool.</li>
+<li><a href="#smash-ultimate-fighters">Smash Ultimate</a>: the whole fighter roster, echoes and DLC included.</li>
 <li><a href="#arc-raiders-guns">ARC Raiders</a>: all 26 guns by class.</li>
 <li><a href="#palworld-pals">Palworld</a>: all 288 Pals, variants too.</li>
-<li><a href="#pokemon-starters">Pok&eacute;mon</a>: all 27 starters, Bulbasaur to Quaxly.</li>
+<li><a href="#pokemon-gen-1">Original 151</a>: every Gen 1 Pok&eacute;mon, Bulbasaur to Mew.</li>
+<li><a href="#pokemon-starters">Pok&eacute;mon starters</a>: all 27, Bulbasaur to Quaxly.</li>
 <li><a href="#isaac-characters">The Binding of Isaac</a>: all 34 characters, tainted ones included.</li>
 </ul></section>
 <section><h2>Where the art comes from</h2>
-<p>Character and cover art comes from the games' official sites and stores, Pok&eacute;mon art is the official artwork, and the Deadlock, Palworld, ARC Raiders and Isaac pictures and the CS2 map shots are in-game assets. All of it belongs to the studios and publishers behind those games, and NeonLightsMedia isn't affiliated with any of them.</p>
+<p>Character and cover art comes from the games' official sites and stores, Pok&eacute;mon art is the official artwork, and the Deadlock, Dota 2, Palworld, ARC Raiders and Isaac pictures and the CS2 map shots are in-game assets. All of it belongs to the studios and publishers behind those games, and NeonLightsMedia isn't affiliated with any of them.</p>
 <p>Spotted a roster that's out of date after a patch? <a href="/corrections">Let us know</a> and it gets updated.</p></section>
 </div>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tier List Maker","url":"https://www.neonlightsmedia.com/tier-list-maker","description":"Make a tier list or a ranked Top 10 to 100 for games of 2026, GTA 6, Marvel Rivals, Valorant, Overwatch, Deadlock, Counter-Strike 2 maps, ARC Raiders, Palworld, Pok\u00e9mon starters and The Binding of Isaac, then save it as an image.","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"NeonLightsMedia","url":"https://www.neonlightsmedia.com"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tier List Maker","url":"https://www.neonlightsmedia.com/tier-list-maker","description":"Make a tier list or a ranked Top 10 to 100 for games of 2026, GTA 6, League of Legends, Marvel Rivals, Valorant, Overwatch, Deadlock, Dota 2, Counter-Strike 2 maps, Smash Ultimate, ARC Raiders, Palworld, the original 151 Pok\u00e9mon, Pok\u00e9mon starters and The Binding of Isaac, then save it as an image.","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"NeonLightsMedia","url":"https://www.neonlightsmedia.com"}}</script>
 <p class="help">Your list saves in this browser. Images you add stay on your device and don't go into share links. On a keyboard: Tab to an item and press 1 to 9 to drop it in that tier or rank, 0 to send it back, and Ctrl+Z to undo. <span class="more"></span></p>
 </div>
 <script>
@@ -280,6 +319,10 @@ var TI=['Isaac','Magdalene','Cain','Judas','???','Eve','Samson','Azazel','Lazaru
 var DL=["Abrams", "Apollo", "Baba", "Bebop", "Billy", "Calico", "Celeste", "Deadman Danny", "The Doorman", "Drifter", "Dynamo", "Graves", "Grey Talon", "Haze", "Holliday", "Infernus", "Ivy", "Kelvin", "Lady Geist", "Lash", "McGinnis", "Mina", "Mirage", "Mo & Krill", "Nurse Harrow", "Paige", "Paradox", "Pocket", "Rat King", "Rem", "Seven", "Shiv", "Silver", "Sinclair", "Solomon", "Venator", "Victor", "Vindicta", "Violet", "Viscous", "Vyper", "Warden", "Wraith", "Yamato"];
 var CS=['Ancient','Anubis','Cache','Dust II','Inferno','Mirage','Nuke'];
 var GTA=["Jason Duval","Lucia Caminos","Cal Hampton","Boobie Ike","Dre'Quan Priest","Real Dimez","Raul Bautista","Brian Heder"];
+var LOL=[["Aatrox","F"],["Ahri","MA"],["Akali","A"],["Akshan","KA"],["Alistar","TS"],["Ambessa","FA"],["Amumu","TS"],["Anivia","M"],["Annie","MS"],["Aphelios","K"],["Ashe","KS"],["Aurelion Sol","M"],["Aurora","MA"],["Azir","MK"],["Bard","SM"],["Bel'Veth","F"],["Blitzcrank","TS"],["Brand","MS"],["Braum","TS"],["Briar","FA"],["Caitlyn","K"],["Camille","FA"],["Cassiopeia","M"],["Cho'Gath","TM"],["Corki","KM"],["Darius","FT"],["Diana","FA"],["Dr. Mundo","TF"],["Draven","K"],["Ekko","AM"],["Elise","AM"],["Evelynn","AM"],["Ezreal","KM"],["Fiddlesticks","MS"],["Fiora","FA"],["Fizz","AF"],["Galio","TM"],["Gangplank","F"],["Garen","FT"],["Gnar","FT"],["Gragas","FM"],["Graves","K"],["Gwen","F"],["Hecarim","FT"],["Heimerdinger","MS"],["Hwei","MS"],["Illaoi","FT"],["Irelia","FA"],["Ivern","SM"],["Janna","SM"],["Jarvan IV","FT"],["Jax","F"],["Jayce","FK"],["Jhin","KM"],["Jinx","K"],["K'Sante","TF"],["Kai'Sa","KM"],["Kalista","K"],["Karma","MS"],["Karthus","M"],["Kassadin","AM"],["Katarina","AM"],["Kayle","KM"],["Kayn","FA"],["Kennen","M"],["Kha'Zix","A"],["Kindred","K"],["Kled","F"],["Kog'Maw","KM"],["LeBlanc","AM"],["Lee Sin","FA"],["Leona","TS"],["Lillia","FM"],["Lissandra","M"],["Locke","AM"],["Lucian","KA"],["Lulu","SM"],["Lux","MS"],["Malphite","TM"],["Malzahar","M"],["Maokai","TS"],["Master Yi","FA"],["Mel","MS"],["Milio","SM"],["Miss Fortune","KM"],["Mordekaiser","FM"],["Morgana","SM"],["Naafiri","AF"],["Nami","SM"],["Nasus","FT"],["Nautilus","TS"],["Neeko","MS"],["Nidalee","AM"],["Nilah","FA"],["Nocturne","FA"],["Nunu & Willump","TM"],["Olaf","FT"],["Orianna","MS"],["Ornn","T"],["Pantheon","FA"],["Poppy","TF"],["Pyke","SA"],["Qiyana","A"],["Quinn","KA"],["Rakan","S"],["Rammus","T"],["Rek'Sai","FT"],["Rell","TS"],["Renata Glasc","SM"],["Renekton","FT"],["Rengar","AF"],["Riven","FA"],["Rumble","FM"],["Ryze","M"],["Samira","KA"],["Sejuani","T"],["Senna","SK"],["Seraphine","SM"],["Sett","FT"],["Shaco","A"],["Shen","T"],["Shyvana","FT"],["Singed","TM"],["Sion","TF"],["Sivir","K"],["Skarner","TF"],["Smolder","KM"],["Sona","SM"],["Soraka","SM"],["Swain","MS"],["Sylas","MA"],["Syndra","M"],["Tahm Kench","TS"],["Taliyah","MS"],["Talon","A"],["Taric","ST"],["Teemo","KM"],["Thresh","ST"],["Tristana","KA"],["Trundle","FT"],["Tryndamere","FA"],["Twisted Fate","MK"],["Twitch","KA"],["Udyr","FT"],["Urgot","FT"],["Varus","KM"],["Vayne","KA"],["Veigar","M"],["Vel'Koz","MS"],["Vex","M"],["Vi","FA"],["Viego","FA"],["Viktor","M"],["Vladimir","MF"],["Volibear","FT"],["Warwick","FT"],["Wukong","FT"],["Xayah","K"],["Xerath","MS"],["Xin Zhao","FT"],["Yasuo","FA"],["Yone","FA"],["Yorick","FT"],["Yunara","K"],["Yuumi","SM"],["Zaahen","F"],["Zac","TF"],["Zed","A"],["Zeri","K"],["Ziggs","M"],["Zilean","SM"],["Zoe","M"],["Zyra","MS"]];
+var DOTA=[["Abaddon","U"],["Alchemist","S"],["Ancient Apparition","I"],["Anti-Mage","A"],["Arc Warden","U"],["Axe","S"],["Bane","U"],["Batrider","U"],["Beastmaster","U"],["Bloodseeker","A"],["Bounty Hunter","A"],["Brewmaster","U"],["Bristleback","S"],["Broodmother","A"],["Centaur Warrunner","S"],["Chaos Knight","S"],["Chen","I"],["Clinkz","A"],["Clockwerk","S"],["Crystal Maiden","I"],["Dark Seer","I"],["Dark Willow","I"],["Dawnbreaker","S"],["Dazzle","U"],["Death Prophet","U"],["Disruptor","I"],["Doom","S"],["Dragon Knight","S"],["Drow Ranger","A"],["Earth Spirit","S"],["Earthshaker","S"],["Elder Titan","S"],["Ember Spirit","A"],["Enchantress","I"],["Enigma","U"],["Faceless Void","A"],["Grimstroke","I"],["Gyrocopter","A"],["Hoodwink","A"],["Huskar","S"],["Invoker","I"],["Io","U"],["Jakiro","I"],["Juggernaut","A"],["Keeper of the Light","I"],["Kez","A"],["Kunkka","S"],["Largo","S"],["Legion Commander","S"],["Leshrac","I"],["Lich","I"],["Lifestealer","S"],["Lina","I"],["Lion","I"],["Lone Druid","A"],["Luna","A"],["Lycan","S"],["Magnus","U"],["Marci","U"],["Mars","S"],["Medusa","A"],["Meepo","U"],["Mirana","A"],["Monkey King","A"],["Morphling","A"],["Muerta","I"],["Naga Siren","A"],["Nature's Prophet","U"],["Necrophos","I"],["Night Stalker","S"],["Nyx Assassin","U"],["Ogre Magi","S"],["Omniknight","S"],["Oracle","I"],["Outworld Destroyer","I"],["Pangolier","U"],["Phantom Assassin","A"],["Phantom Lancer","A"],["Phoenix","S"],["Primal Beast","S"],["Puck","I"],["Pudge","S"],["Pugna","I"],["Queen of Pain","I"],["Razor","A"],["Riki","A"],["Ringmaster","I"],["Rubick","I"],["Sand King","U"],["Shadow Demon","I"],["Shadow Fiend","A"],["Shadow Shaman","I"],["Silencer","I"],["Skywrath Mage","I"],["Slardar","S"],["Slark","A"],["Snapfire","U"],["Sniper","A"],["Spectre","A"],["Spirit Breaker","S"],["Storm Spirit","I"],["Sven","S"],["Techies","U"],["Templar Assassin","A"],["Terrorblade","A"],["Tidehunter","S"],["Timbersaw","S"],["Tinker","I"],["Tiny","S"],["Treant Protector","S"],["Troll Warlord","A"],["Tusk","S"],["Underlord","S"],["Undying","S"],["Ursa","A"],["Vengeful Spirit","A"],["Venomancer","U"],["Viper","A"],["Visage","U"],["Void Spirit","U"],["Warlock","I"],["Weaver","A"],["Windranger","U"],["Winter Wyvern","I"],["Witch Doctor","I"],["Wraith King","S"],["Zeus","I"]];
+var SSB=["Mario","Donkey Kong","Link","Samus","Dark Samus","Yoshi","Kirby","Fox","Pikachu","Luigi","Ness","Captain Falcon","Jigglypuff","Peach","Daisy","Bowser","Ice Climbers","Sheik","Zelda","Dr. Mario","Pichu","Falco","Marth","Lucina","Young Link","Ganondorf","Mewtwo","Roy","Chrom","Mr. Game & Watch","Meta Knight","Pit","Dark Pit","Zero Suit Samus","Wario","Snake","Ike","Pok\u00e9mon Trainer","Diddy Kong","Lucas","Sonic","King Dedede","Olimar","Lucario","R.O.B.","Toon Link","Wolf","Villager","Mega Man","Wii Fit Trainer","Rosalina & Luma","Little Mac","Greninja","Mii Fighter","Palutena","Pac-Man","Robin","Shulk","Bowser Jr.","Duck Hunt","Ryu","Ken","Cloud","Corrin","Bayonetta","Inkling","Ridley","Simon","Richter","King K. Rool","Isabelle","Incineroar","Piranha Plant","Joker","Hero","Banjo & Kazooie","Terry","Byleth","Min Min","Steve / Alex","Sephiroth","Pyra / Mythra","Kazuya","Sora"];
+var K151=["Bulbasaur","Ivysaur","Venusaur","Charmander","Charmeleon","Charizard","Squirtle","Wartortle","Blastoise","Caterpie","Metapod","Butterfree","Weedle","Kakuna","Beedrill","Pidgey","Pidgeotto","Pidgeot","Rattata","Raticate","Spearow","Fearow","Ekans","Arbok","Pikachu","Raichu","Sandshrew","Sandslash","Nidoran\u2640","Nidorina","Nidoqueen","Nidoran\u2642","Nidorino","Nidoking","Clefairy","Clefable","Vulpix","Ninetales","Jigglypuff","Wigglytuff","Zubat","Golbat","Oddish","Gloom","Vileplume","Paras","Parasect","Venonat","Venomoth","Diglett","Dugtrio","Meowth","Persian","Psyduck","Golduck","Mankey","Primeape","Growlithe","Arcanine","Poliwag","Poliwhirl","Poliwrath","Abra","Kadabra","Alakazam","Machop","Machoke","Machamp","Bellsprout","Weepinbell","Victreebel","Tentacool","Tentacruel","Geodude","Graveler","Golem","Ponyta","Rapidash","Slowpoke","Slowbro","Magnemite","Magneton","Farfetch\u2019d","Doduo","Dodrio","Seel","Dewgong","Grimer","Muk","Shellder","Cloyster","Gastly","Haunter","Gengar","Onix","Drowzee","Hypno","Krabby","Kingler","Voltorb","Electrode","Exeggcute","Exeggutor","Cubone","Marowak","Hitmonlee","Hitmonchan","Lickitung","Koffing","Weezing","Rhyhorn","Rhydon","Chansey","Tangela","Kangaskhan","Horsea","Seadra","Goldeen","Seaking","Staryu","Starmie","Mr. Mime","Scyther","Jynx","Electabuzz","Magmar","Pinsir","Tauros","Magikarp","Gyarados","Lapras","Ditto","Eevee","Vaporeon","Jolteon","Flareon","Porygon","Omanyte","Omastar","Kabuto","Kabutops","Aerodactyl","Snorlax","Articuno","Zapdos","Moltres","Dratini","Dragonair","Dragonite","Mewtwo","Mew"];
 var SW=['#ff4f6d','#ff8a3d','#ffd23d','#f4f06a','#9be564','#4fd1ff','#6f8bff','#b58cff','#ff9de0','#cfc8d8'];
 var DEF=[['S',0],['A',1],['B',2],['C',3],['D',4]];
 function pad(n){return(n<10?'0':'')+n}
@@ -293,13 +336,17 @@ var P={
 'deadlock-heroes':{lab:'Deadlock heroes',cnt:'44 heroes',n:'Deadlock hero',k:'port',m:'tier',pic:BASE+'dl/23.webp',items:DL.map(function(h,i){return{n:h,img:BASE+'dl/'+i+'.webp'}}),groups:{}},
 'cs2-maps':{lab:'CS2 maps',cnt:'7 maps',n:'CS2 map',k:'map',m:'tier',pic:BASE+'cs2/3.webp',items:CS.map(function(h,i){return{n:h,s:'Active Duty',img:BASE+'cs2/'+i+'.webp'}}),groups:{}},
 'gta-6-characters':{lab:'GTA 6 characters',cnt:'8 characters',n:'GTA 6 character',k:'port',m:'tier',hub:['/gta-6','More GTA 6 on NLM'],pic:BASE+'gta/1.webp',items:GTA.map(function(h,i){return{n:h,img:BASE+'gta/'+i+'.webp'}}),groups:{}},
+'lol-champions':{lab:'LoL champions',cnt:'173 champions',n:'LoL champion',k:'port',m:'tier',pic:BASE+'lol/54.webp',items:LOL.map(function(h,i){return{n:h[0],g:h[1].split(''),img:BASE+'lol/'+i+'.webp'}}),groups:{F:['Fighter','#ff8a3d'],M:['Mage','#4fa3ff'],A:['Assassin','#c45cff'],K:['Marksman','#ffd23f'],S:['Support','#5fe08a'],T:['Tank','#8fa3b8']}},
+'dota-2-heroes':{lab:'Dota 2 heroes',cnt:'127 heroes',n:'Dota 2 hero',k:'map',m:'tier',pic:BASE+'dota/40.webp',items:DOTA.map(function(h,i){return{n:h[0],g:[h[1]],img:BASE+'dota/'+i+'.webp'}}),groups:{S:['Strength','#ff5a5a'],A:['Agility','#5fe08a'],I:['Intelligence','#4fa3ff'],U:['Universal','#c79bff']}},
+'smash-ultimate-fighters':{lab:'Smash Ultimate fighters',cnt:'84 fighters',n:'Smash fighter',k:'sq',m:'tier',pic:BASE+'ssb/6.webp',items:SSB.map(function(h,i){return{n:h,img:BASE+'ssb/'+i+'.webp'}}),groups:{}},
+'pokemon-gen-1':{lab:'Original 151 Pok\u00e9mon',cnt:'151 Pok\u00e9mon',n:'Gen 1 Pok\u00e9mon',k:'sq',m:'tier',pic:BASE+'k151/24.webp',items:K151.map(function(h,i){return{n:h,s:'#'+('00'+(i+1)).slice(-3),img:BASE+'k151/'+i+'.webp'}}),groups:{}},
 'arc-raiders-guns':{lab:'ARC Raiders guns',cnt:'26 guns',n:'ARC Raiders gun',k:'wide',m:'tier',hub:['/arc-raiders','More ARC Raiders on NLM'],pic:BASE+'arc/9.webp',items:ARC.map(function(a,i){return{n:a[0],g:[a[1]],s:ARCG[a[1]][0],img:BASE+'arc/'+i+'.webp'}}),groups:ARCG},
 'palworld-pals':{lab:'Palworld Pals',cnt:'288 Pals',n:'Palworld Pal',k:'sq',m:'tier',hub:['/palworld','More Palworld on NLM'],pic:BASE+'pal/201.webp',items:PAL.split(';').map(function(r,i){r=r.split('|');return{n:r[1],g:r[2]?r[2].split(''):[],v:/B$/.test(r[0]),s:'#'+r[0],img:BASE+'pal/'+i+'.webp'}}),groups:EL,variants:1},
 'pokemon-starters':{lab:'Pok\u00e9mon starters',cnt:'27 starters',n:'Pok\u00e9mon starter',k:'sq',m:'tier',pic:BASE+'pkm/1.webp',items:PK.map(function(p,i){return{n:p[0],g:[p[1]],s:'Gen '+p[2],img:BASE+'pkm/'+i+'.webp'}}),groups:{G:['Grass','#5ccf5c'],F:['Fire','#ff6a3d'],W:['Water','#3da0ff']}},
 'isaac-characters':{lab:'Isaac characters',cnt:'34 characters',n:'Isaac character',k:'px',m:'tier',pic:BASE+'isaac/r07.png',items:ISA.map(function(n,i){return{n:n,g:['A'],img:BASE+'isaac/r'+pad(i)+'.png'}}).concat(TI.map(function(n,i){return{n:'Tainted '+n,g:['T'],img:BASE+'isaac/t'+pad(i)+'.png'}})),groups:{A:['Regular','#eadfc8'],T:['Tainted','#c0263a']}},
 'blank':{lab:'Blank list',n:'',k:'txt',m:'tier',items:[],groups:{}}
 };
-var ORDER=['goty-2026','gta-6-characters','marvel-rivals-heroes','valorant-agents','overwatch-heroes','deadlock-heroes','cs2-maps','arc-raiders-guns','palworld-pals','pokemon-starters','isaac-characters','blank'];
+var ORDER=['goty-2026','gta-6-characters','lol-champions','marvel-rivals-heroes','valorant-agents','overwatch-heroes','deadlock-heroes','dota-2-heroes','cs2-maps','smash-ultimate-fighters','arc-raiders-guns','palworld-pals','pokemon-gen-1','pokemon-starters','isaac-characters','blank'];
 var Q=function(s,el){return(el||R).querySelector(s)},QA=function(s,el){return[].slice.call((el||R).querySelectorAll(s))};
 var board=Q('.board'),pool=Q('.pool'),note=Q('.note'),ttl=Q('.ttl'),srch=Q('.srch'),chips=Q('.chips');
 var cur,S,sel=null,filt={},nt;
@@ -308,7 +355,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 function msg(t){note.textContent=t;clearTimeout(nt);nt=setTimeout(function(){note.textContent=''},4500)}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function fresh(p){return{t:'',m:P[p].m,n:10,r:DEF.map(function(d){return{l:d[0],c:SW[d[1]],i:[]}}),k:[],c:[]}}
-function defTitle(){var p=P[cur];if(cur=='goty-2026')return S.m=='rank'?'My top '+S.n+' games of 2026':'My 2026 games tier list';if(!p.n)return S.m=='rank'?'My top '+S.n:'My tier list';return S.m=='rank'?'My top '+S.n+' '+p.n+(/s$/.test(p.n)?'':/o$/.test(p.n)?'es':'s'):'My '+p.n+' tier list'}
+function defTitle(){var p=P[cur];if(cur=='goty-2026')return S.m=='rank'?'My top '+S.n+' games of 2026':'My 2026 games tier list';if(!p.n)return S.m=='rank'?'My top '+S.n:'My tier list';return S.m=='rank'?'My top '+S.n+' '+p.n+(/(s|mon)$/.test(p.n)?'':/o$/.test(p.n)?'es':'s'):'My '+p.n+' tier list'}
 function item(id){if(id[0]=='c'){for(var k=0;k<S.c.length;k++)if(S.c[k].id==id)return S.c[k];return null}return P[cur].items[+id.slice(1)]}
 function kind(it){return it.img&&it.cus?'img':it.img?P[cur].k:'txt'}
 function tileHTML(id){var it=item(id);if(!it)return'';var cus=id[0]=='c',g=P[cur].groups,k=kind(it),bars=(it.g||[]).map(function(x){return g[x]?'<b style="background:'+g[x][1]+'" title="'+esc(g[x][0])+'"></b>':''}).join('');
@@ -382,7 +429,7 @@ if(b.dataset.t){snap();var k2=+b.closest('.tier').dataset.k,a=b.dataset.t,keep=t
 if(a=='up'&&k2>0){S.r.splice(k2-1,0,S.r.splice(k2,1)[0]);k2--}else if(a=='down'&&k2<S.r.length-1){S.r.splice(k2+1,0,S.r.splice(k2,1)[0]);k2++}else if(a=='clear'){S.r[k2].i=[]}else if(a=='del'){if(S.r.length<2){msg('You need at least one tier.');return}S.r.splice(k2,1);keep=false}
 save();drawBoard();drawPool();if(keep)Q('.tier[data-k="'+k2+'"] .tools').classList.add('on');return}
 if(b.dataset.g){filt[b.dataset.g]=!filt[b.dataset.g];b.setAttribute('aria-pressed',filt[b.dataset.g]);drawPool();return}
-var A=b.dataset.a;if(A=='png')exportPNG(false);else if(A=='shareimg')exportPNG(true);else if(A=='link')copyLink();else if(A=='reddit')toReddit();else if(A=='addtxt')addText();else if(A=='undo')undo();else if(A=='addimg')Q('.add input[type=file]').click();
+var A=b.dataset.a;if(A=='png')exportPNG(false);else if(A=='shareimg')exportPNG(true);else if(A=='link')copyLink();else if(A=='reddit')toReddit();else if(A=='h2h')foStart();else if(A=='copyimg')copyImg();else if(A=='addtxt')addText();else if(A=='undo')undo();else if(A=='addimg')Q('.add input[type=file]').click();
 else if(A=='reset'){if(b.dataset.sure){delete b.dataset.sure;b.lastChild.textContent='Reset';snap();var m=S.m,n=S.n;S=fresh(cur);S.m=m;S.n=n;try{localStorage.removeItem('nlmtl2:'+cur)}catch(er){}save();draw();msg('Back to an empty list.')}else{b.dataset.sure=1;b.lastChild.textContent='Sure?';setTimeout(function(){if(b.dataset.sure){delete b.dataset.sure;b.lastChild.textContent='Reset'}},3500)}}});
 // keyboard
 R.addEventListener('keydown',function(e){var t=e.target;if(t.matches&&t.matches('.lab span')){if(e.key=='Enter'){e.preventDefault();t.blur()}else if(t.textContent.length>=14&&e.key.length==1&&!window.getSelection().toString())e.preventDefault();return}
@@ -410,6 +457,25 @@ function fb(u){var a=document.createElement('textarea');a.value=u;a.style.cssTex
 // PNG
 function wrap(x,s,w){var ws=s.split(' '),ls=[],l='';ws.forEach(function(p){var t=l?l+' '+p:p;if(x.measureText(t).width>w&&l){ls.push(l);l=p}else l=t});ls.push(l);return ls}
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+var FO=null,foEl=document.createElement('div');foEl.className='fo hide';foEl.setAttribute('role','dialog');foEl.setAttribute('aria-modal','true');foEl.setAttribute('aria-label','Head-to-head');portal.appendChild(foEl);
+function foLeft(){var n=0,len=FO.done.length;for(var j=FO.i;j<FO.ids.length;j++){n+=len>=FO.K?1+.4*Math.ceil(Math.log2(FO.K)):Math.ceil(Math.log2(len+1));if(len<FO.K)len++}return Math.max(Math.round(n)-(FO.q?FO.q.d:0),1)}
+function foStart(){var ids,K;if(S.k.length>=3){ids=S.k.slice();K=ids.length;FO={src:'rank'}}else{var rk=placed(),q=srch.value.trim().toLowerCase(),act=Object.keys(filt).filter(function(k){return filt[k]&&k!='_base'});
+ids=P[cur].items.map(function(_,k){return'p'+k}).concat(S.c.map(function(c){return c.id})).filter(function(id){var it=item(id);if(rk[id])return S.m=='rank';if(q&&it.n.toLowerCase().indexOf(q)<0)return false;if(filt._base&&it.v)return false;if(act.length&&!(it.g||[]).some(function(x){return act.indexOf(x)>=0}))return false;return true});
+if(ids.length<2&&S.m=='tier'){var pl=Object.keys(placed());if(pl.length>=2&&pl.length<=40)ids=pl}if(ids.length<2){msg('Head-to-head needs at least two things to compare.');return}if(ids.length>40){msg('That\u2019s '+ids.length+' to compare. Narrow it to 40 or fewer with search or the filters, or put a few in Ranked first.');return}K=Math.min(S.n,ids.length);FO={src:'pool'}}
+FO.orig=ids.slice();if(FO.src=='pool')for(var j=ids.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=ids[j];ids[j]=ids[r];ids[r]=t}
+FO.ids=ids;FO.K=K;FO.done=[];FO.i=0;FO.q=null;FO.h=[];FO.tot=0;FO.ret=document.activeElement;foNext();FO.tot=foLeft()||1;foShow();foEl.classList.remove('hide');var b=Q('.fo-c',foEl);if(b)b.focus()}
+function foNext(){while(FO.i<FO.ids.length){if(!FO.done.length){FO.done.push(FO.ids[FO.i++]);continue}if(!FO.q){var hi=Math.min(FO.done.length,FO.K);FO.q={lo:0,hi:hi,d:0,f:FO.done.length>=FO.K}}if(FO.q.lo<FO.q.hi){if(FO.q.f){FO.q.m=FO.q.hi-1;FO.q.f=false}else FO.q.m=Math.floor((FO.q.lo+FO.q.hi)/2);FO.q.sw=Math.random()<.5;return true}var at=FO.q.lo;if(at<FO.K){FO.done.splice(at,0,FO.ids[FO.i]);if(FO.done.length>FO.K)FO.done.length=FO.K}FO.i++;FO.q=null}return false}
+function foCard(id,side){var it=item(id)||{n:'?'},k=kind(it);return'<button type="button" class="fo-c" data-fo="'+side+'"><span class="fo-i '+k+'">'+(it.img?'<img src="'+esc(it.img)+'" alt="">':esc(it.n))+'</span><span class="fo-n">'+esc(it.n)+'</span></button>'}
+function foShow(){if(!FO.q){foEnd(true);return}var a=FO.ids[FO.i],b=FO.done[FO.q.m],L=FO.q.sw?b:a,Rr=FO.q.sw?a:b,left=foLeft(),pc=Math.round(100*(1-left/Math.max(FO.tot,left,1)));
+foEl.innerHTML='<div class="fo-in"><h3>Which one\u2019s better?</h3><p class="fo-s">'+(FO.src=='rank'?'Sorting your top '+FO.ids.length:'Finding your top '+FO.K+' out of '+FO.ids.length)+' \u00b7 about '+left+' pick'+(left==1?'':'s')+' left</p><div class="fo-pb"><i style="width:'+pc+'%"></i></div><div class="fo-row">'+foCard(L,'L')+'<span class="fo-vs">VS</span>'+foCard(Rr,'R')+'</div><div class="fo-f"><button type="button" data-fo="back"'+(FO.h.length?'':' disabled')+'>Back</button><button type="button" data-fo="x">Cancel</button><button type="button" class="go" data-fo="done">Stop and use this</button></div><p class="fo-k">Tip: \u2190 and \u2192 pick, Backspace goes back, Esc cancels.</p></div>';FO.cur=[L,Rr]}
+function foPick(side){var w=side=='L'?FO.cur[0]:FO.cur[1];FO.h.push(JSON.stringify({done:FO.done,i:FO.i,q:FO.q}));var newWins=w==FO.ids[FO.i];if(newWins)FO.q.hi=FO.q.m;else FO.q.lo=FO.q.m+1;FO.q.d++;var el=Q('.fo-c[data-fo="'+side+'"]',foEl);if(el)el.classList.add('won');setTimeout(function(){foNext();foShow();var b=Q('.fo-c',foEl);if(b)b.focus({preventScroll:true})},140)}
+function foBack(){if(!FO.h.length)return;var z=JSON.parse(FO.h.pop());FO.done=z.done;FO.i=z.i;FO.q=z.q;foShow()}
+function foEnd(apply){var f=FO;foEl.classList.add('hide');foEl.innerHTML='';FO=null;if(!apply)return;snap();var res=f.done.slice();if(f.src=='rank')f.orig.forEach(function(id){if(res.indexOf(id)<0)res.push(id)});S.m='rank';if(res.length>S.n){var nn=[10,25,50,100].filter(function(v){return v>=res.length})[0]||100;S.n=nn}S.k=res.slice(0,S.n);save();draw();msg(f.i>=f.ids.length?'Sorted. Your ranking is in, tweak anything you like.':f.src=='rank'?'Stopped early. What you sorted is at the top, the rest kept their order.':'Stopped early. Here\u2019s your ranking so far.');var t=Q('.board');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start',behavior:'smooth'});if(f.ret&&f.ret.focus)try{f.ret.focus({preventScroll:true})}catch(e){}}
+foEl.addEventListener('click',function(e){var b=e.target.closest('[data-fo]');if(!b){if(e.target==foEl)foEnd(false);return}var v=b.dataset.fo;if(v=='L'||v=='R')foPick(v);else if(v=='back')foBack();else if(v=='x')foEnd(false);else if(v=='done')foEnd(true)});
+document.addEventListener('keydown',function(e){if(!FO)return;if(e.key=='ArrowLeft'){e.preventDefault();foPick('L')}else if(e.key=='ArrowRight'){e.preventDefault();foPick('R')}else if(e.key=='Backspace'){e.preventDefault();foBack()}else if(e.key=='Escape'){e.preventDefault();foEnd(false)}},true);
+function copyImg(){var ok=function(){msg('Image copied. Paste it into Discord, Reddit or wherever.')},bad=function(){msg('Your browser blocked the copy. Use Download image instead.')};var ids=S.m=='rank'?S.k:[].concat.apply([],S.r.map(function(r){return r.i}));if(!ids.length){msg('Put something in your list first.');return}
+var res;var pr=new Promise(function(r){res=r});try{navigator.clipboard.write([new ClipboardItem({'image/png':pr})]).then(ok,bad)}catch(er){bad();return}exportPNG(function(bl){res(bl)})}
+try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write&&!matchMedia('(pointer:coarse)').matches)Q('[data-a=copyimg]').classList.remove('hide')}catch(e){}
 var rdNext=false;function toReddit(){if(!(S.m=='rank'?S.k.length:Object.keys(placed()).length)){msg('Put something in your list first.');return}rdNext=true;try{window.open('https://www.reddit.com/r/neonlightsmedia/submit/?type=IMAGE&title='+encodeURIComponent((S.t||defTitle()).slice(0,280)),'_blank','noopener')}catch(e){}exportPNG(false)}
 function exportPNG(share){var ids=S.m=='rank'?S.k.slice():[].concat.apply([],S.r.map(function(r){return r.i}));if(!ids.length){rdNext=false;msg('Put something in your list first.');return}
 msg('Making your image...');var imgs={},n=0;ids.forEach(function(id){var it=item(id);if(it&&it.img)n++});
@@ -448,7 +514,7 @@ var dl=x.createLinearGradient(M,0,W-M,0);dl.addColorStop(0,'rgba(255,0,157,.7)')
 draw(HD);
 x.fillStyle='#a59cb0';x.font='500 13px Inter,sans-serif';x.fillText('Make yours at neonlightsmedia.com/tier-list-maker',M,H-FT/2);x.textAlign='right';x.fillStyle='#6f6480';x.fillText(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),W-M,H-FT/2);x.textAlign='left';
 var fn=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
-try{c.toBlob(function(bl){if(!bl){msg('Couldn\'t make the image.');return}if(share){var f=new File([bl],fn,{type:'image/png'});navigator.share({files:[f],title:S.t||defTitle()}).catch(function(){});msg('');return}var a=document.createElement('a'),u=URL.createObjectURL(bl);a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg(rdNext?'Image saved. Add it to the Reddit post that just opened.':'Image saved.');rdNext=false},'image/png')}catch(er){msg('Couldn\'t make the image in this browser.')}}
+try{c.toBlob(function(bl){if(!bl){msg('Couldn\'t make the image.');return}if(typeof share=='function'){share(bl);return}if(share){var f=new File([bl],fn,{type:'image/png'});navigator.share({files:[f],title:S.t||defTitle()}).catch(function(){});msg('');return}var a=document.createElement('a'),u=URL.createObjectURL(bl);a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg(rdNext?'Image saved. Add it to the Reddit post that just opened.':'Image saved.');rdNext=false},'image/png')}catch(er){msg('Couldn\'t make the image in this browser.')}}
 try{if(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]})&&matchMedia('(pointer:coarse)').matches)Q('[data-a=shareimg]').classList.remove('hide')}catch(e){}
 // init
 function fromHash(){var h=decodeURIComponent(location.hash.slice(1)),m=h.split('/'),p=P[m[0]]?m[0]:null;if(!p)return false;var sh=null;cur=p;if(m[1]){try{sh=decode(m[1])}catch(e){msg('That share link looks broken, so here is your own list.')}}load(p,sh);if(sh){save();msg('Shared list loaded. It\'s yours to change now.');try{history.replaceState(null,'','#'+p)}catch(e){}}return true}
