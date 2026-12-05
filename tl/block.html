@@ -1,0 +1,288 @@
+<style>
+#nlmtl{--pk:#FF009D;--bg:#120d19;--bg2:#1b1524;--bg3:#241c30;--ln:#2e2638;--mu:#a59cb0;--tx:#ECE8F0;color:var(--tx);font-family:Inter,system-ui,sans-serif;max-width:1180px;margin:0 auto;line-height:1.45;-webkit-tap-highlight-color:transparent}
+#nlmtl *{box-sizing:border-box}
+#nlmtl h1{text-align:center;margin:0 0 .25em!important;color:var(--pk)!important}
+#nlmtl .in{max-width:720px;margin:0 auto 22px;text-align:center;color:var(--mu);font-size:15px}
+#nlmtl button{font:inherit;cursor:pointer}
+#nlmtl .ps{display:flex;gap:10px;margin:0 0 18px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;justify-content:center}
+#nlmtl .ps button{flex:0 0 auto;width:132px;background:var(--bg2);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:0;overflow:hidden;text-align:left;font-size:13px;font-weight:700;line-height:1.2}
+#nlmtl .ps button span{display:block;padding:7px 9px 8px}
+#nlmtl .ps button i{display:block;height:58px;background:#05010b center/cover no-repeat}
+#nlmtl .ps button i.bl{background:linear-gradient(135deg,#ff4f6d,#ffd23d 50%,#4fd1ff)}
+#nlmtl .ps button[aria-pressed=true]{border-color:var(--pk);box-shadow:0 0 0 2px var(--pk)}
+#nlmtl .ps button[aria-pressed=true] span{background:var(--pk);color:#fff}
+#nlmtl .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+#nlmtl .ttl{flex:1 1 260px;min-width:0;background:var(--bg2);border:1px solid var(--ln);border-radius:8px;color:var(--tx);font:600 16px Inter,system-ui,sans-serif;padding:9px 12px}
+#nlmtl .ttl::placeholder{color:var(--mu);opacity:1}
+#nlmtl .ttl:focus,#nlmtl .srch:focus,#nlmtl .add input:focus{outline:2px solid var(--pk);outline-offset:1px}
+#nlmtl .btn{background:var(--bg2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 13px;font-size:14px;font-weight:600;white-space:nowrap}
+#nlmtl .btn:hover{border-color:var(--pk)}
+#nlmtl .btn.pri{background:var(--pk);border-color:var(--pk);color:#fff}
+#nlmtl .btn.warn{border-color:#ff5a5a;color:#ff8a8a}
+#nlmtl .modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+#nlmtl .seg{display:inline-flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--bg2)}
+#nlmtl .seg button{background:transparent;border:0;color:var(--tx);padding:7px 12px;font-size:13px;font-weight:700;border-left:1px solid var(--ln)}
+#nlmtl .seg button:first-child{border-left:0}
+#nlmtl .seg button[aria-pressed=true]{background:var(--pk);color:#fff}
+#nlmtl .note{min-height:20px;font-size:13px;color:var(--pk);margin:0 0 6px}
+#nlmtl .board{border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--bg)}
+#nlmtl .row{display:flex;border-top:1px solid var(--ln);min-height:72px}
+#nlmtl .tier:first-child .row{border-top:0}
+#nlmtl .lab{flex:0 0 96px;display:flex;align-items:center;justify-content:center;padding:6px 4px;color:#111;position:relative}
+#nlmtl .lab span{font:700 22px/1.05 Oswald,Impact,sans-serif;text-align:center;word-break:break-word;max-width:100%;outline:none;padding:0 2px;border-radius:3px;cursor:text}
+#nlmtl .lab span:focus{background:rgba(255,255,255,.45)}
+#nlmtl .lab .gear{position:absolute;right:2px;bottom:2px;width:22px;height:22px;border:0;border-radius:4px;background:rgba(0,0,0,.18);color:#111;font-size:13px;line-height:22px;padding:0}
+#nlmtl .drop{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;padding:5px;min-width:0}
+#nlmtl .tools{display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--bg3);border-top:1px solid var(--ln)}
+#nlmtl .tools.on{display:flex}
+#nlmtl .sw{width:24px;height:24px;border-radius:50%;border:2px solid transparent;padding:0}
+#nlmtl .sw[aria-pressed=true]{border-color:#fff}
+#nlmtl .tools .btn{padding:5px 10px;font-size:13px}
+#nlmtl .armed .drop,#nlmtl .rankgrid.armed{background:rgba(255,0,157,.06);box-shadow:inset 0 0 0 1px rgba(255,0,157,.35)}
+#nlmtl .addrow{display:block;width:100%;background:transparent;border:0;border-top:1px dashed var(--ln);color:var(--mu);padding:9px;font-size:14px;font-weight:600}
+#nlmtl .addrow:hover{color:var(--pk)}
+#nlmtl .rankgrid{display:flex;flex-wrap:wrap;gap:8px;padding:10px;counter-reset:rk;min-height:120px}
+#nlmtl .rankgrid .tile::before,#nlmtl .rankgrid .slot::before{counter-increment:rk;content:counter(rk);position:absolute;left:4px;top:4px;z-index:2;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--pk);color:#fff;font:700 13px/22px Oswald,Impact,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#nlmtl .slot{position:relative;border:1px dashed var(--ln);border-radius:6px;background:rgba(255,255,255,.02)}
+#nlmtl .slot::before{background:var(--bg3)!important;color:var(--mu)!important;box-shadow:none!important}
+#nlmtl .tile{position:relative;flex:0 0 auto;border-radius:6px;background:var(--bg3);border:1px solid var(--ln);color:var(--tx);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:grab;overflow:hidden}
+#nlmtl .tile:focus-visible{outline:2px solid var(--pk);outline-offset:1px}
+#nlmtl .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+#nlmtl .tile .nm{position:absolute;left:0;right:0;bottom:0;padding:9px 4px 3px;background:linear-gradient(rgba(10,6,16,0),rgba(10,6,16,.92) 55%);font-size:10.5px;font-weight:600;line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nlmtl .tile i{position:absolute;right:4px;top:4px;display:flex;gap:2px;z-index:1}
+#nlmtl .tile i b{width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+#nlmtl .k-sq,#nlmtl .k-px{width:84px;height:84px}
+#nlmtl .k-sq img{padding:3px 3px 14px}
+#nlmtl .k-px img{padding:6px 10px 18px;image-rendering:pixelated}
+#nlmtl .k-wide{width:132px;height:76px}
+#nlmtl .k-wide img{padding:4px 6px 16px}
+#nlmtl .k-cover{width:80px;height:120px}
+#nlmtl .k-cover img{object-fit:cover}
+#nlmtl .k-cover .nm{display:none}
+#nlmtl .k-txt{width:104px;height:56px;display:flex;flex-direction:column;justify-content:center;padding:4px 6px 4px 9px}
+#nlmtl .k-txt .nm{position:static;background:none;padding:0;font-size:12.5px;white-space:normal;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#nlmtl .k-img{width:84px;height:84px}
+#nlmtl .k-img img{object-fit:cover}
+#nlmtl .rankgrid .k-cover,#nlmtl .rankgrid .slot.k-cover{width:calc((100% - 72px)/10);height:auto;aspect-ratio:2/3}
+#nlmtl .tile.sel{border-color:var(--pk);box-shadow:0 0 0 2px var(--pk)}
+#nlmtl .tile.ph{opacity:.25}
+#nlmtl .tile .x{display:none;position:absolute;top:2px;right:2px;z-index:3;width:20px;height:20px;border:0;border-radius:4px;background:rgba(0,0,0,.7);color:#fff;font-size:13px;line-height:20px;padding:0}
+#nlmtl .tile.cus:hover .x,#nlmtl .tile.cus.sel .x{display:block}
+.nlmtl-ghost{position:fixed!important;z-index:99999;pointer-events:none;transform:rotate(-3deg) scale(1.06);box-shadow:0 8px 24px rgba(0,0,0,.55);opacity:.95}
+#nlmtl .poolh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:22px 0 10px;border-bottom:2px solid var(--pk);padding:0 0 6px}
+#nlmtl .poolh h2{margin:0!important;font-size:24px!important;line-height:1.15!important;color:var(--pk)}
+#nlmtl .poolh small{color:var(--mu);font-size:13px}
+#nlmtl .filt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+#nlmtl .srch{flex:1 1 200px;min-width:0;background:var(--bg2);border:1px solid var(--ln);border-radius:8px;color:var(--tx);font:15px Inter,system-ui,sans-serif;padding:8px 11px}
+#nlmtl .chip{background:var(--bg2);border:1px solid var(--ln);color:var(--tx);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+#nlmtl .chip em{width:9px;height:9px;border-radius:50%;display:inline-block}
+#nlmtl .chip[aria-pressed=true]{border-color:var(--pk);background:rgba(255,0,157,.15)}
+#nlmtl .pool{display:flex;flex-wrap:wrap;gap:5px;min-height:100px;padding:8px;border:1px dashed var(--ln);border-radius:10px;background:var(--bg)}
+#nlmtl .pool.armed{border-color:var(--pk)}
+#nlmtl .pool .empty{color:var(--mu);font-size:14px;padding:16px;width:100%;text-align:center}
+#nlmtl .add{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+#nlmtl .add input[type=text]{flex:1 1 200px;min-width:0;background:var(--bg2);border:1px solid var(--ln);border-radius:8px;color:var(--tx);font:15px Inter,system-ui,sans-serif;padding:8px 11px}
+#nlmtl .help{color:var(--mu);font-size:13px;margin:14px 0 0}
+#nlmtl .help a{color:var(--pk)}
+#nlmtl .hide{display:none!important}
+@media (max-width:640px){
+#nlmtl .ps{justify-content:flex-start}
+#nlmtl .ps button{width:116px}
+#nlmtl .lab{flex-basis:60px}
+#nlmtl .lab span{font-size:18px}
+#nlmtl .k-sq,#nlmtl .k-px,#nlmtl .k-img{width:68px;height:68px}
+#nlmtl .k-px img{padding:5px 8px 16px}
+#nlmtl .k-wide{width:104px;height:62px}
+#nlmtl .k-cover{width:62px;height:93px}
+#nlmtl .k-txt{width:84px;height:54px;padding:3px 4px 3px 8px}
+#nlmtl .k-txt .nm{font-size:11px}
+#nlmtl .rankgrid{gap:6px;padding:8px}
+#nlmtl .rankgrid .k-cover,#nlmtl .rankgrid .slot.k-cover{width:calc((100% - 18px)/4);height:auto;aspect-ratio:2/3}
+#nlmtl .rankgrid .tile::before,#nlmtl .rankgrid .slot::before{min-width:18px;height:18px;line-height:18px;font-size:11px;left:3px;top:3px}
+#nlmtl .bar .btn{flex:1 1 auto}
+}
+@media (prefers-reduced-motion:reduce){.nlmtl-ghost{transform:none}}
+</style>
+<div id="nlmtl">
+<h1>Tier List Maker</h1>
+<p class="in">Rank your games of 2026, ARC Raiders guns, every Palworld Pal or the full Binding of Isaac roster. Use tiers or a numbered Top 10 to 100, drag things in (or tap one, then tap where it goes), then save it as an image or send the link.</p>
+<div class="ps" role="group" aria-label="Choose a list"></div>
+<div class="bar">
+<input class="ttl" type="text" maxlength="70" aria-label="List title">
+<button type="button" class="btn pri" data-a="png">Download image</button>
+<button type="button" class="btn hide" data-a="shareimg">Share image</button>
+<button type="button" class="btn" data-a="link">Copy link</button>
+<button type="button" class="btn" data-a="reset">Reset</button>
+</div>
+<div class="modes">
+<div class="seg" role="group" aria-label="List style"><button type="button" data-m="tier">Tiers</button><button type="button" data-m="rank">Ranked</button></div>
+<div class="seg sizes" role="group" aria-label="List length"><button type="button" data-n="10">Top 10</button><button type="button" data-n="25">25</button><button type="button" data-n="50">50</button><button type="button" data-n="100">100</button></div>
+</div>
+<div class="note" role="status" aria-live="polite"></div>
+<div class="board"></div>
+<div class="poolh"><h2>Unranked</h2><small class="cnt"></small></div>
+<div class="filt"><input class="srch" type="search" placeholder="Search" aria-label="Search unranked items"><span class="chips"></span></div>
+<div class="pool" aria-label="Unranked items"></div>
+<div class="add">
+<input type="text" maxlength="40" placeholder="Add your own item" aria-label="Add your own item">
+<button type="button" class="btn" data-a="addtxt">Add</button>
+<button type="button" class="btn" data-a="addimg">Add images</button>
+<input type="file" accept="image/*" multiple class="hide" aria-hidden="true" tabindex="-1">
+</div>
+<p class="help">Your list saves in this browser. Images you add stay on your device and don't go into share links. On a keyboard: Tab to an item and press 1 to 9 to drop it in that tier or rank, or 0 to send it back. <span class="more"></span></p>
+</div>
+<script>
+(function(){
+var R=document.getElementById('nlmtl');if(!R||R.dataset.on)return;R.dataset.on=1;
+var BASE='https://kernelandshell-byte.github.io/gta6-map/tl/';
+var EL={N:['Neutral','#cdbda6'],F:['Fire','#ff6a3d'],W:['Water','#3da0ff'],G:['Grass','#5ccf5c'],E:['Electric','#f4d33a'],I:['Ice','#8fe6ff'],R:['Ground','#b8864d'],D:['Dark','#9a63d8'],K:['Dragon','#d24fe0']};
+var PAL="1|Lamball|N;2|Cattiva|N;3|Chikipi|N;4|Lifmunk|G;5|Fuack|W;5B|Fuack Ignis|WF;6|Vixy|N;7|Celaray|W;7B|Celaray Lux|WE;8|Cremis|N;9|Croajiro|W;9B|Croajiro Noct|WD;10|Herbil|GN;11|Teafant|W;12|Gumoss|GR;13|Pupperai|R;14|Clovee|GN;15|Jolthog|E;15B|Jolthog Cryst|I;16|Depresso|D;17|Pengullet|WI;17B|Pengullet Lux|WE;18|Penking|WI;18B|Penking Lux|WE;19|Hoocrates|D;20|Melpaca|N;21|Kingpaca|N;21B|Kingpaca Cryst|I;22|Daedream|D;23|Tanzee|G;23B|Tanzee Ignis|F;24|Nox|D;25|Flambelle|F;26|Rooby|F;27|Mau|D;27B|Mau Cryst|I;28|Rushoar|R;29|Foxparks|F;29B|Foxparks Cryst|I;30|Killamari|DW;30B|Killamari Primo|NW;31|Fuddler|R;32|Eikthyrdeer|N;32B|Eikthyrdeer Terra|R;33|Direhowl|N;34|Caprity|G;34B|Caprity Noct|D;35|Swee|I;36|Sweepa|I;37|Turtacle|W;37B|Turtacle Terra|WR;38|Hangyu|R;38B|Hangyu Cryst|I;39|Woolipop|N;39B|Woolipop Terra|R;40|Mozzarina|N;41|Azurobe|WK;41B|Azurobe Cryst|IK;42|Sparkit|E;43|Kelpsea|W;43B|Kelpsea Ignis|F;44|Ribbuny|N;44B|Ribbuny Botan|G;45|Jelliette|W;46|Jellroy|WD;47|Amione|W;48|Gloopie|WD;48B|Gloopie Primo|WN;49|Galeclaw|N;50|Wispaw|D;51|Nitewing|N;52|Tombat|D;53|Tocotoco|N;54|Univolt|E;54B|Univolt Cryst|I;55|Gobfin|W;55B|Gobfin Ignis|F;56|Loupmoon|D;56B|Loupmoon Cryst|I;57|Cawgnito|D;58|Arsox|F;59|Muffly|I;60|Bristla|G;61|Cinnamoth|G;62|Puffolt|E;63|Elphidran|K;63B|Elphidran Aqua|KW;64|Vanwyrm|FD;64B|Vanwyrm Cryst|ID;65|Felbat|D;66|Vaelet|G;67|Beegarde|G;68|Elizabee|G;69|Lovander|D;70|Grintale|N;71|Tarantriss|D;72|Polapup|IW;72B|Polapup Terra|IR;73|Leezpunk|D;73B|Leezpunk Ignis|F;74|Gorirat|N;74B|Gorirat Terra|R;75|Surfent|W;75B|Surfent Terra|R;76|Robinquill|G;76B|Robinquill Terra|GR;77|Flopie|G;78|Wixen|F;78B|Wixen Noct|FD;79|Katress|D;79B|Katress Ignis|DF;80|Helzephyr|D;80B|Helzephyr Lux|DE;81|Elgrove|G;81B|Elgrove Cryst|I;82|Lunaris|N;83|Fenglope|N;83B|Fenglope Lux|E;84|Dinossom|GK;84B|Dinossom Lux|EK;85|Bushi|F;85B|Bushi Noct|FD;86|Munchill|IW;87|Mammorest|GR;87B|Mammorest Cryst|IR;88|Finsider|W;88B|Finsider Ignis|WF;89|Petallia|G;89B|Petallia Ignis|GF;90|Leafan|G;91|Incineram|FD;91B|Incineram Noct|D;92|Dazzi|E;92B|Dazzi Noct|DE;93|Pyrin|F;93B|Pyrin Noct|FD;94|Relaxaurus|KW;94B|Relaxaurus Lux|KE;95|Foxcicle|I;96|Beakon|E;96B|Beakon Cryst|I;97|Ghangler|DW;97B|Ghangler Ignis|FW;98|Rayhound|E;98B|Rayhound Cryst|I;99|Menasting|DR;99B|Menasting Terra|R;100|Needoll|G;100B|Needoll Noct|DG;101|Reindrix|I;102|Mossanda|G;102B|Mossanda Lux|E;103|Chillet|IK;103B|Chillet Ignis|FK;104|Ragnahawk|F;105|Moldron|FR;105B|Moldron Cryst|IR;106|Palumba|G;107|Digtoise|R;108|Broncherry|G;108B|Broncherry Aqua|GW;109|Dumud|RW;109B|Dumud Gild|RW;110|Braloha|GR;111|Kitsun|F;111B|Kitsun Noct|D;112|Blazehowl|F;112B|Blazehowl Noct|FD;113|Warsect|RG;113B|Warsect Terra|R;114|Frostplume|I;115|Majex|DF;116|Sibelyx|I;116B|Sibelyx Primo|N;117|Maraith|D;118|Shroomer|G;118B|Shroomer Noct|GD;119|Icelyn|I;120|Gildra|DR;121|Jormuntide|KW;121B|Jormuntide Ignis|KF;122|Suzaku|F;122B|Suzaku Aqua|W;123|Dazemu|R;124|Quivern|K;124B|Quivern Botan|KG;125|Lullu|G;126|Kikit|R;127|Yakumo|N;128|Skutlass|W;128B|Skutlass Ignis|WF;129|Reptyro|FR;129B|Reptyro Cryst|IR;130|Starryon|D;130B|Starryon Primo|N;131|Pierdon|R;131B|Pierdon Cryst|I;132|Cryolinx|I;132B|Cryolinx Terra|R;133|Snugloo|I;134|Wumpo|I;134B|Wumpo Botan|G;135|Sootseer|DF;136|Carnibora|G;137|Blazamut|F;137B|Blazamut Ryu|KF;138|Dualith|RG;138B|Dualith Noct|RD;139|Anubis|R;140|Sekhmet|R;141|Prixter|DR;141B|Prixter Lux|ER;142|Tetroise|R;142B|Tetroise Primo|N;143|Nyafia|D;144|Mimog|N;145|Xenovader|D;146|Xenogard|K;147|Prunelia|GD;148|Nitemary|D;148B|Nitemary Botan|G;149|Smokie|D;149B|Smokie Cryst|DI;150|Omascul|D;151|Whalaska|IW;151B|Whalaska Ignis|IF;152|Verdash|G;153|Splatterina|D;154|Gildane|R;155|Dogen|N;156|Bulldosu|R;157|Celesdir|N;157B|Celesdir Noct|D;158|Astegon|KD;159|Knocklem|R;159B|Knocklem Ignis|F;160|Silvegis|K;161|Azurmane|E;162|Valentail|N;163|Snock|E;163B|Snock Terra|ER;164|Souffline|G;165|Lapiron|R;166|Hoodle|D;167|Slowatt|E;168|Bakemi|D;169|Solmora|W;169B|Solmora Lux|WE;170|Lapure|N;171|Eidrolon|KD;171B|Eidrolon Ignis|KF;172|Dynamoff|E;173|Tropicaw|G;174|Flaracle|F;175|Ophydia|GW;176|Dupin|F;177|Roujay|D;178|Venusa|D;179|Mycora|G;180|Loomen|DF;181|Wistella|D;182|Solenne|DN;183|Renjishi|F;184|Aegidron|KR;185|Grizzbolt|E;186|Lyleen|G;186B|Lyleen Noct|D;187|Orserk|KE;188|Faleris|F;188B|Faleris Aqua|W;189|Shadowbeak|D;190|Selyne|DN;191|Bastigor|I;192|Shaolong|KW;193|Silvance|G;194|Dandilord|GD;195|Bellanoir|D;195B|Bellanoir Libero|D;196|Xenolord|DK;197|Hartalis|N;198|Paladius|N;199|Necromus|D;200|Frostallion|I;200B|Frostallion Noct|D;201|Neptilius|W;202|Jetragon|K;203|Panthalus|W;204|Astralym|";
+var GOTY=[["Grand Theft Auto VI",0],["Resident Evil Requiem",1],["007 First Light",2],["Control Resonant",3],["Phantom Blade Zero",4],["The Legend of Zelda: Ocarina of Time",5],["Pragmata",6],["Crimson Desert",7],["Marvel's Wolverine",8],["Saros",9],["Forza Horizon 6",10],["Gears of War: E-Day",11],["Nioh 3",12],["Pok\u00e9mon Pokopia",13],["Pok\u00e9mon Champions",14],["Mewgenics",15],["Slay the Spire 2",16],["Marathon",17],["The Blood of Dawnwalker",18],["Onimusha: Way of the Sword",19],["Monster Hunter Stories 3: Twisted Reflection",20],["Monster Hunter Outlanders",21],["Ace Combat 8: Wings of Theve",22],["Assassin's Creed Black Flag Resynced",23],["Call of Duty: Modern Warfare 4",24],["Mixtape",25],["Mouse: P.I. for Hire",26],["Star Wars: Galactic Racer",27],["Star Wars Zero Company",28],["Life is Strange: Reunion",29],["Cairn",30],["Big Walk",31],["Mina the Hollower",32],["Esoteric Ebb",33],["Replaced",34],["Dressmaker",35],["Denshattack!",36],["Arknights: Endfield",37],["Neverness to Everness",38],["Final Fantasy Resonance",39],["Fire Emblem: Fortune's Weave",40],["Trails in the Sky 2nd Chapter",41],["Rhythm Heaven Groove",42],["Yoshi and the Mysterious Book",43],["LEGO Batman: Legacy of the Dark Knight",44],["Teenage Mutant Ninja Turtles: Empire City",45],["Planet Zoo 2",46],["Screamer",47],["EA Sports FC 27",48],["2XKO",49],["Invincible VS",50],["Marvel Tokon: Fighting Souls",51],["My Hero Academia: All's Justice",52],["Avatar Legends: The Fighting Game",53],["Meccha Chameleon",54],["Dragon Quest VII Reimagined",55],["Code Vein II",56],["Yakuza Kiwami 3 & Dark Ties",57],["Romeo is a Dead Man",58],["High on Life 2",59],["Lost and Found Co.",60],["Hermit and Pig",61],["MIO: Memories in Orbit",62],["Demon Tides",63],["Pathologic 3",64],["Fatal Frame II: Crimson Butterfly Remake",65],["Super Meat Boy 3D",66],["Mario Tennis Fever",67],["World of Warcraft: Midnight",68],["The Legend of Heroes: Trails Beyond the Horizon",69],["Coffee Talk Tokyo",70],["Tides of Tomorrow",71],["Reigns: The Witcher",72],["Gecko Gods",73],["TR-49",74],["Realm of Ink",75],["God of War: Sons of Sparta",76],["The Dark Pictures Anthology: Directive 8020",77],["Starship Troopers: Ultimate Bug War!",78],["Into the Radius 2",79],["Little Nightmares VR: Altered Echoes",80],["Forever Ago",81],["Silver Pines",83]];
+var ARC=[['Kettle','AR'],['Rattler','AR'],['Arpeggio','AR'],['Tempest','AR'],['Bettina','AR'],['Ferro','BR'],['Renegade','BR'],['Stiletto','BR'],['Aphelion','BR'],['Stitcher','SMG'],['Bobcat','SMG'],['Canto','SMG'],['Il Toro','SG'],['Vulcano','SG'],['Dolabra','SG'],['Hairpin','PI'],['Burletta','PI'],['Venator','PI'],['Anvil','HC'],['Bantam','HC'],['Osprey','SN'],['Jupiter','SN'],['Torrente','LMG'],['Hullcracker','SP'],['Rascal','SP'],['Equalizer','SP']];
+var ARCG={AR:['Assault rifles','#ff8a3d'],BR:['Battle rifles','#ffd23d'],SMG:['SMGs','#4fd1ff'],SG:['Shotguns','#ff4f6d'],PI:['Pistols','#9be564'],HC:['Hand cannons','#3ee0b0'],SN:['Sniper rifles','#b58cff'],LMG:['LMG','#ff9de0'],SP:['Special','#ffffff']};
+var ISA=['Isaac','Magdalene','Cain','Judas','???','Eve','Samson','Azazel','Lazarus','Eden','The Lost','Lilith','Keeper','Apollyon','The Forgotten','Bethany','Jacob & Esau'];
+var TI=['Isaac','Magdalene','Cain','Judas','???','Eve','Samson','Azazel','Lazarus','Eden','Lost','Lilith','Keeper','Apollyon','Forgotten','Bethany','Jacob'];
+var SW=['#ff4f6d','#ff8a3d','#ffd23d','#f4f06a','#9be564','#4fd1ff','#6f8bff','#b58cff','#ff9de0','#cfc8d8'];
+var DEF=[['S',0],['A',1],['B',2],['C',3],['D',4]];
+function pad(n){return(n<10?'0':'')+n}
+var P={
+'goty-2026':{lab:'Games of 2026',n:'2026 games',k:'cover',m:'rank',hub:['/release-calendar','See what comes out next on the release calendar'],pic:BASE+'goty/0.webp',items:GOTY.map(function(g){return{n:g[0],img:BASE+'goty/'+g[1]+'.webp'}}),groups:{}},
+'arc-raiders-guns':{lab:'ARC Raiders guns',n:'ARC Raiders gun',k:'wide',m:'tier',hub:['/arc-raiders','More ARC Raiders on NLM'],pic:BASE+'arc/9.webp',items:ARC.map(function(a,i){return{n:a[0],g:[a[1]],s:ARCG[a[1]][0],img:BASE+'arc/'+i+'.webp'}}),groups:ARCG},
+'palworld-pals':{lab:'Palworld Pals',n:'Palworld Pal',k:'sq',m:'tier',hub:['/palworld','More Palworld on NLM'],pic:BASE+'pal/201.webp',items:PAL.split(';').map(function(r,i){r=r.split('|');return{n:r[1],g:r[2]?r[2].split(''):[],v:/B$/.test(r[0]),s:'#'+r[0],img:BASE+'pal/'+i+'.webp'}}),groups:EL,variants:1},
+'isaac-characters':{lab:'Isaac characters',n:'Isaac character',k:'px',m:'tier',pic:BASE+'isaac/r07.png',items:ISA.map(function(n,i){return{n:n,g:['A'],img:BASE+'isaac/r'+pad(i)+'.png'}}).concat(TI.map(function(n,i){return{n:'Tainted '+n,g:['T'],img:BASE+'isaac/t'+pad(i)+'.png'}})),groups:{A:['Regular','#eadfc8'],T:['Tainted','#c0263a']}},
+'blank':{lab:'Blank list',n:'',k:'txt',m:'tier',items:[],groups:{}}
+};
+var ORDER=['goty-2026','arc-raiders-guns','palworld-pals','isaac-characters','blank'];
+var Q=function(s,el){return(el||R).querySelector(s)},QA=function(s,el){return[].slice.call((el||R).querySelectorAll(s))};
+var board=Q('.board'),pool=Q('.pool'),note=Q('.note'),ttl=Q('.ttl'),srch=Q('.srch'),chips=Q('.chips');
+var cur,S,sel=null,filt={},nt;
+Q('.ps').innerHTML=ORDER.map(function(k){var p=P[k];return'<button type="button" data-p="'+k+'" aria-pressed="false"><i'+(p.pic?' style="background-image:url('+p.pic+');background-size:'+(p.k=='px'?'auto 150%;image-rendering:pixelated':p.k=='wide'?'contain':p.k=='sq'?'auto 95%':'cover')+'"':' class="bl"')+'></i><span>'+p.lab+'</span></button>'}).join('');
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function msg(t){note.textContent=t;clearTimeout(nt);nt=setTimeout(function(){note.textContent=''},4500)}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function fresh(p){return{t:'',m:P[p].m,n:10,r:DEF.map(function(d){return{l:d[0],c:SW[d[1]],i:[]}}),k:[],c:[]}}
+function defTitle(){var p=P[cur];if(cur=='goty-2026')return S.m=='rank'?'My top '+S.n+' games of 2026':'My 2026 games tier list';if(!p.n)return S.m=='rank'?'My top '+S.n:'My tier list';return S.m=='rank'?'My top '+S.n+' '+p.n+(/s$/.test(p.n)?'':'s'):'My '+p.n+' tier list'}
+function item(id){if(id[0]=='c'){for(var k=0;k<S.c.length;k++)if(S.c[k].id==id)return S.c[k];return null}return P[cur].items[+id.slice(1)]}
+function kind(it){return it.img&&it.cus?'img':it.img?P[cur].k:'txt'}
+function tileHTML(id){var it=item(id);if(!it)return'';var cus=id[0]=='c',g=P[cur].groups,k=kind(it),bars=(it.g||[]).map(function(x){return g[x]?'<b style="background:'+g[x][1]+'" title="'+esc(g[x][0])+'"></b>':''}).join('');
+return'<div class="tile k-'+k+(cus?' cus':'')+'" tabindex="0" role="button" data-id="'+id+'" aria-label="'+esc(it.n)+'" title="'+esc(it.n+(it.s?' ('+it.s+')':''))+'">'+(it.img?'<img src="'+esc(it.img)+'" alt="" loading="lazy" decoding="async"'+(cus?'':' crossorigin="anonymous"')+'>':'')+(bars&&P[cur].k!='px'?'<i>'+bars+'</i>':'')+'<span class="nm">'+esc(it.n)+'</span>'+(cus?'<button type="button" class="x" aria-label="Delete '+esc(it.n)+'">&times;</button>':'')+'</div>'}
+function placed(){var o={};if(S.m=='rank')S.k.forEach(function(i){o[i]=1});else S.r.forEach(function(r){r.i.forEach(function(i){o[i]=1})});return o}
+function drawBoard(){if(S.m=='rank'){var kk=P[cur].k=='cover'?'k-cover':'k-'+P[cur].k,empty='';for(var e=S.k.length;e<S.n;e++)empty+='<div class="slot '+(P[cur].k=='txt'?'k-txt':kk)+'" aria-hidden="true"></div>';board.innerHTML='<div class="drop rankgrid" data-k="rank" aria-label="Your ranking">'+S.k.map(tileHTML).join('')+empty+'</div>';return}
+board.innerHTML=S.r.map(function(r,k){return'<div class="tier" data-k="'+k+'"><div class="row"><div class="lab" style="background:'+r.c+'"><span contenteditable="true" spellcheck="false" aria-label="Tier name">'+esc(r.l)+'</span><button type="button" class="gear" aria-label="Tier options" aria-expanded="false">&#9881;</button></div><div class="drop" data-k="'+k+'" aria-label="Tier '+esc(r.l)+'">'+r.i.map(tileHTML).join('')+'</div></div><div class="tools">'+SW.map(function(c){return'<button type="button" class="sw" style="background:'+c+'" data-c="'+c+'" aria-label="Colour '+c+'" aria-pressed="'+(c==r.c)+'"></button>'}).join('')+'<button type="button" class="btn" data-t="up">Move up</button><button type="button" class="btn" data-t="down">Move down</button><button type="button" class="btn" data-t="clear">Clear</button><button type="button" class="btn warn" data-t="del">Delete tier</button></div></div>'}).join('')+'<button type="button" class="addrow">+ Add tier</button>'}
+function drawPool(){var p=P[cur],rk=placed(),q=srch.value.trim().toLowerCase(),ids=p.items.map(function(_,k){return'p'+k}).concat(S.c.map(function(c){return c.id})).filter(function(id){return!rk[id]});
+var act=Object.keys(filt).filter(function(k){return filt[k]&&k!='_base'}),total=ids.length;
+var shown=ids.filter(function(id){var it=item(id);if(q&&it.n.toLowerCase().indexOf(q)<0)return false;if(filt._base&&it.v)return false;if(act.length&&!(it.g||[]).some(function(x){return act.indexOf(x)>=0}))return false;return true});
+pool.innerHTML=shown.length?shown.map(tileHTML).join(''):'<div class="empty">'+(total?'Nothing matches that.':(p.items.length||S.c.length?'Everything is placed. Nice.':'Add your own items below.'))+'</div>';
+Q('.cnt').textContent=total+' left'+(shown.length<total?' \u00b7 '+shown.length+' shown':'')}
+function drawChips(){var g=P[cur].groups,h=Object.keys(g).map(function(k){return'<button type="button" class="chip" data-g="'+k+'" aria-pressed="'+!!filt[k]+'"><em style="background:'+g[k][1]+'"></em>'+esc(g[k][0])+'</button>'}).join('');if(P[cur].variants)h+='<button type="button" class="chip" data-g="_base" aria-pressed="'+!!filt._base+'">Hide variants</button>';chips.innerHTML=h}
+function drawModes(){QA('[data-m]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m==S.m)});QA('[data-n]').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.n==S.n)});Q('.sizes').classList.toggle('hide',S.m!='rank');ttl.placeholder=defTitle()}
+function draw(){ttl.value=S.t||'';drawModes();drawBoard();drawPool();sel=null;armed()}
+function save(){store('nlmtl2:'+cur,{t:S.t,m:S.m,n:S.n,r:S.r,k:S.k,c:S.c.map(function(c){return c.img&&c.img.length>350000?{id:c.id,n:c.n}:c})})}
+function load(p,shared){cur=p;filt={};srch.value='';QA('.ps button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.p==p)});S=shared||store('nlmtl2:'+p)||fresh(p);
+var f=fresh(p);['m','n','r','k','c'].forEach(function(x){if(S[x]==null)S[x]=f[x]});if([10,25,50,100].indexOf(S.n)<0)S.n=10;
+var n=P[p].items.length,ok=function(id){return id[0]=='c'?S.c.some(function(c){return c.id==id}):+id.slice(1)<n};S.r.forEach(function(r){r.i=r.i.filter(ok)});S.k=S.k.filter(ok).slice(0,S.n);
+var h=P[p].hub;Q('.more').innerHTML=h?'<a href="'+h[0]+'">'+h[1]+'</a>':'';drawChips();draw();store('nlmtl2:last',p)}
+function sync(){if(S.m=='rank'){var d=Q('.rankgrid');S.k=QA('.tile',d).map(function(t){return t.dataset.id});if(S.k.length>S.n){var o=S.k.splice(S.n);msg((item(o[0])||{n:'One item'}).n+' dropped out of your top '+S.n+'.')}}else S.r.forEach(function(r,k){var d=Q('.drop[data-k="'+k+'"]');if(d)r.i=QA('.tile',d).map(function(t){return t.dataset.id})});save()}
+function armed(){QA('.tier').forEach(function(t){t.classList.toggle('armed',!!sel)});var g=Q('.rankgrid');if(g)g.classList.toggle('armed',!!sel);pool.classList.toggle('armed',!!sel&&!pool.querySelector('.tile.sel'))}
+function pick(t){QA('.tile.sel').forEach(function(x){x.classList.remove('sel')});if(!t||sel==t.dataset.id){sel=null}else{sel=t.dataset.id;t.classList.add('sel')}armed()}
+function place(id,k,before){if(S.m=='rank'){var j0=S.k.indexOf(id);if(j0>=0)S.k.splice(j0,1)}else S.r.forEach(function(r){var j=r.i.indexOf(id);if(j>=0)r.i.splice(j,1)});
+if(k=='rank'){var j=before!=null?(typeof before=='number'?before:S.k.indexOf(before)):-1;if(j<0||j>S.k.length)S.k.push(id);else S.k.splice(j,0,id);if(S.k.length>S.n){var o=S.k.splice(S.n);msg(item(o[0]).n+' dropped out of your top '+S.n+'.')}}
+else if(k!=null&&S.r[k]){var r=S.r[k],jj=before?r.i.indexOf(before):-1;if(jj<0)r.i.push(id);else r.i.splice(jj,0,id)}
+save();drawBoard();drawPool();sel=null;armed();var t=R.querySelector('.tile[data-id="'+id+'"]');if(t)t.focus({preventScroll:true})}
+// drag
+var D=null,raf=0,lastY=0;
+function startDrag(t,x,y){var r=t.getBoundingClientRect(),g=t.cloneNode(true);g.classList.add('nlmtl-ghost');g.classList.remove('sel');g.removeAttribute('tabindex');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.left=(x-r.width/2)+'px';g.style.top=(y-r.height/2)+'px';g.style.margin='0';
+var w=document.createElement('div');w.id='nlmtl-g';w.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:99999';w.appendChild(g);R.appendChild(w);
+lastY=y;D.g=g;D.t=t;D.on=true;t.classList.add('ph');pick(null);if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}scrollLoop()}
+function scrollLoop(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function s(){if(!D||!D.on)return;var h=window.innerHeight,v=lastY<70?-(70-lastY)/4:lastY>h-70?(lastY-(h-70))/4:0;if(v)window.scrollBy(0,v);raf=requestAnimationFrame(s)})}
+function moveDrag(x,y){var g=D.g,t=D.t;g.style.left=(x-g.offsetWidth/2)+'px';g.style.top=(y-g.offsetHeight/2)+'px';lastY=y;
+var el=document.elementFromPoint(x,y);if(!el||!el.closest)return;var c=el.closest('#nlmtl .drop')||el.closest('#nlmtl .pool')||(el.closest('#nlmtl .lab')&&el.closest('.row').querySelector('.drop'));if(!c)return;
+if(c==pool){if(t.parentNode!=pool){pool.insertBefore(t,pool.firstChild);var e=Q('.empty',pool);if(e)e.remove()}return}
+var tiles=QA('.tile',c).filter(function(z){return z!=t}),b=null;for(var k=0;k<tiles.length;k++){var r=tiles[k].getBoundingClientRect();if(y<r.top-3){b=tiles[k];break}if(y<=r.bottom+3&&x<r.left+r.width/2){b=tiles[k];break}}
+if(!b){var sl=Q('.slot',c);if(sl)b=sl}
+if(b){if(t.nextSibling!=b)c.insertBefore(t,b)}else if(c.lastElementChild!=t)c.appendChild(t)}
+function endDrag(){var t=D.t;cancelAnimationFrame(raf);var w=document.getElementById('nlmtl-g');if(w)w.remove();t.classList.remove('ph');D=null;sync();drawBoard();drawPool();var n=R.querySelector('.tile[data-id="'+t.dataset.id+'"]');if(n)n.focus({preventScroll:true})}
+R.addEventListener('pointerdown',function(e){var t=e.target.closest('.tile');if(!t||e.button>0||e.target.closest('.x')||t.closest('#nlmtl-g'))return;D={t:t,x:e.clientX,y:e.clientY,id:e.pointerId,touch:e.pointerType!='mouse',on:false};
+if(D.touch)D.tm=setTimeout(function(){if(D&&!D.on){startDrag(t,D.x,D.y)}},220)});
+window.addEventListener('pointermove',function(e){if(!D||e.pointerId!=D.id)return;if(!D.on){var d=Math.abs(e.clientX-D.x)+Math.abs(e.clientY-D.y);if(D.touch){if(d>10){clearTimeout(D.tm);D=null}return}if(d>5)startDrag(D.t,e.clientX,e.clientY);else return}e.preventDefault();moveDrag(e.clientX,e.clientY)},{passive:false});
+window.addEventListener('touchmove',function(e){if(D&&D.on)e.preventDefault()},{passive:false});
+R.addEventListener('contextmenu',function(e){if(e.target.closest('.tile'))e.preventDefault()});
+R.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.tile'))e.preventDefault()});
+window.addEventListener('pointerup',function(e){if(!D||e.pointerId!=D.id)return;clearTimeout(D.tm);if(D.on){endDrag();D=null;e.preventDefault();R.dataset.nd=1;setTimeout(function(){delete R.dataset.nd},50)}else D=null});
+window.addEventListener('pointercancel',function(){if(D){clearTimeout(D.tm);if(D.on)endDrag();D=null}});
+// clicks
+R.addEventListener('click',function(e){if(R.dataset.nd)return;var x=e.target.closest('.x');if(x){var id=x.closest('.tile').dataset.id;S.c=S.c.filter(function(c){return c.id!=id});S.r.forEach(function(r){r.i=r.i.filter(function(i){return i!=id})});S.k=S.k.filter(function(i){return i!=id});save();drawBoard();drawPool();return}
+var t=e.target.closest('.tile');if(t){if(sel&&sel!=t.dataset.id){var d=t.closest('.drop');if(d){place(sel,d.dataset.k=='rank'?'rank':+d.dataset.k,t.dataset.id);return}if(t.closest('.pool')&&Q('.board .tile.sel')){place(sel,null);return}}pick(t);return}
+if(sel){var sl=e.target.closest('.slot');if(sl){place(sel,'rank');return}var dr=e.target.closest('.row');if(dr&&!e.target.closest('.gear')&&!e.target.closest('.lab span')){place(sel,+dr.closest('.tier').dataset.k);return}if(e.target.closest('.rankgrid')){place(sel,'rank');return}if(e.target.closest('.pool')){place(sel,null);return}}
+var b=e.target.closest('button');if(!b)return;
+if(b.dataset.p){if(b.dataset.p!=cur){load(b.dataset.p);try{history.replaceState(null,'','#'+cur)}catch(er){}}return}
+if(b.dataset.m){if(b.dataset.m!=S.m){S.m=b.dataset.m;if(S.m=='rank'&&!S.k.length){var all=[];S.r.forEach(function(r){all=all.concat(r.i)});S.k=all.slice(0,S.n)}save();draw()}return}
+if(b.dataset.n){var nn=+b.dataset.n;if(nn!=S.n){S.n=nn;if(S.k.length>nn){S.k=S.k.slice(0,nn);msg('Trimmed to your top '+nn+'.')}save();drawModes();drawBoard();drawPool()}return}
+if(b.classList.contains('gear')){var tl=b.closest('.tier').querySelector('.tools'),o=!tl.classList.contains('on');QA('.tools.on').forEach(function(z){z.classList.remove('on')});QA('.gear').forEach(function(z){z.setAttribute('aria-expanded','false')});tl.classList.toggle('on',o);b.setAttribute('aria-expanded',o);return}
+if(b.classList.contains('addrow')){if(S.r.length>=12){msg('12 tiers is the limit.');return}var used=S.r.map(function(r){return r.c});S.r.push({l:'New',c:SW.filter(function(c){return used.indexOf(c)<0})[0]||SW[9],i:[]});save();drawBoard();return}
+if(b.dataset.c){var k=+b.closest('.tier').dataset.k;S.r[k].c=b.dataset.c;save();drawBoard();Q('.tier[data-k="'+k+'"] .tools').classList.add('on');return}
+if(b.dataset.t){var k2=+b.closest('.tier').dataset.k,a=b.dataset.t,keep=true;
+if(a=='up'&&k2>0){S.r.splice(k2-1,0,S.r.splice(k2,1)[0]);k2--}else if(a=='down'&&k2<S.r.length-1){S.r.splice(k2+1,0,S.r.splice(k2,1)[0]);k2++}else if(a=='clear'){S.r[k2].i=[]}else if(a=='del'){if(S.r.length<2){msg('You need at least one tier.');return}S.r.splice(k2,1);keep=false}
+save();drawBoard();drawPool();if(keep)Q('.tier[data-k="'+k2+'"] .tools').classList.add('on');return}
+if(b.dataset.g){filt[b.dataset.g]=!filt[b.dataset.g];b.setAttribute('aria-pressed',filt[b.dataset.g]);drawPool();return}
+var A=b.dataset.a;if(A=='png')exportPNG(false);else if(A=='shareimg')exportPNG(true);else if(A=='link')copyLink();else if(A=='addtxt')addText();else if(A=='addimg')Q('.add input[type=file]').click();
+else if(A=='reset'){if(b.dataset.sure){delete b.dataset.sure;b.textContent='Reset';var m=S.m,n=S.n;S=fresh(cur);S.m=m;S.n=n;try{localStorage.removeItem('nlmtl2:'+cur)}catch(er){}save();draw();msg('Back to an empty list.')}else{b.dataset.sure=1;b.textContent='Sure? Click again';setTimeout(function(){if(b.dataset.sure){delete b.dataset.sure;b.textContent='Reset'}},3500)}}});
+// keyboard
+R.addEventListener('keydown',function(e){var t=e.target;if(t.matches&&t.matches('.lab span')){if(e.key=='Enter'){e.preventDefault();t.blur()}else if(t.textContent.length>=14&&e.key.length==1&&!window.getSelection().toString())e.preventDefault();return}
+if(!t.classList||!t.classList.contains('tile'))return;if(e.key=='Enter'||e.key==' '){e.preventDefault();t.click();return}
+if(/^[0-9]$/.test(e.key)){e.preventDefault();var n=+e.key;if(n==0)place(t.dataset.id,null);else if(S.m=='rank')place(t.dataset.id,'rank',n-1);else place(t.dataset.id,n<=S.r.length?n-1:S.r.length-1)}else if(e.key=='Escape')pick(null)});
+R.addEventListener('focusout',function(e){var t=e.target;if(t.matches&&t.matches('.lab span')){var k=+t.closest('.tier').dataset.k,v=t.textContent.trim().slice(0,14)||'?';S.r[k].l=v;t.textContent=v;save()}});
+R.addEventListener('paste',function(e){if(e.target.matches&&e.target.matches('.lab span')){e.preventDefault();var s=(e.clipboardData||window.clipboardData).getData('text').replace(/\s+/g,' ').slice(0,14);document.execCommand('insertText',false,s)}});
+ttl.addEventListener('input',function(){S.t=ttl.value.trim()?ttl.value:'';save()});
+var st;srch.addEventListener('input',function(){clearTimeout(st);st=setTimeout(drawPool,120)});
+document.addEventListener('keydown',function(e){if(e.key=='Escape'&&sel)pick(null)});
+// custom items
+function addText(){var i=Q('.add input[type=text]'),v=i.value.trim();if(!v)return;if(S.c.length>=150){msg('150 custom items is the limit.');return}S.c.push({id:'c'+Date.now().toString(36)+S.c.length,n:v,cus:1});i.value='';save();drawPool()}
+Q('.add input[type=text]').addEventListener('keydown',function(e){if(e.key=='Enter'){e.preventDefault();addText()}});
+Q('.add input[type=file]').addEventListener('change',function(e){var fs=[].slice.call(e.target.files||[]).slice(0,40);e.target.value='';fs.forEach(function(f,n){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var s=200,c=document.createElement('canvas'),k=Math.max(s/im.width,s/im.height);c.width=c.height=s;var x=c.getContext('2d'),w=im.width*k,h=im.height*k;x.drawImage(im,(s-w)/2,(s-h)/2,w,h);URL.revokeObjectURL(u);S.c.push({id:'c'+Date.now().toString(36)+n+S.c.length,n:f.name.replace(/\.[^.]+$/,'').slice(0,40),img:c.toDataURL('image/jpeg',.82),cus:1});save();drawPool()};im.onerror=function(){URL.revokeObjectURL(u);msg('Couldn\'t read '+f.name+'.')};im.src=u})});
+// share link
+function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
+function code(){var cu=S.c.filter(function(c){return!c.img}),ci={};cu.forEach(function(c,k){ci[c.id]=k});var enc=function(a){return a.filter(function(i){return i[0]!='c'||ci[i]!=null}).map(function(i){return i[0]=='c'?'c'+ci[i]:+i.slice(1)})};
+var o={t:S.t,m:S.m=='rank'?1:0,c:cu.map(function(c){return c.n})};if(S.m=='rank'){o.n=S.n;o.k=enc(S.k)}else o.r=S.r.map(function(r){return[r.l,SW.indexOf(r.c)<0?r.c:SW.indexOf(r.c),enc(r.i)]});return b64e(JSON.stringify(o))}
+function decode(s){var o=JSON.parse(b64d(s)),c=(o.c||[]).slice(0,150).map(function(n,k){return{id:'cs'+k,n:String(n).slice(0,40),cus:1}}),dec=function(a){return(a||[]).map(function(i){return typeof i=='number'?'p'+i:'cs'+String(i).slice(1)})};var f=fresh(cur);
+return{t:String(o.t||'').slice(0,70),c:c,m:o.m?'rank':'tier',n:[10,25,50,100].indexOf(o.n)>=0?o.n:10,k:dec(o.k).slice(0,100),r:o.r?o.r.slice(0,12).map(function(r){return{l:String(r[0]).slice(0,14),c:typeof r[1]=='number'?SW[r[1]]||SW[9]:(/^#[0-9a-f]{6}$/i.test(r[1])?r[1]:SW[9]),i:dec(r[2])}}):f.r}}
+function copyLink(){var u=location.origin+location.pathname+'#'+cur+'/'+code(),img=S.c.some(function(c){return c.img});var done=function(){msg('Link copied.'+(img?' Your own images aren\'t in it.':''))};
+if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(done,function(){fb(u)});else fb(u);
+function fb(u){var a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(er){msg('Copy this: '+u)}a.remove()}}
+// PNG
+function wrap(x,s,w){var ws=s.split(' '),ls=[],l='';ws.forEach(function(p){var t=l?l+' '+p:p;if(x.measureText(t).width>w&&l){ls.push(l);l=p}else l=t});ls.push(l);return ls}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function exportPNG(share){var ids=S.m=='rank'?S.k.slice():[].concat.apply([],S.r.map(function(r){return r.i}));if(!ids.length){msg('Put something in your list first.');return}
+msg('Making your image...');var imgs={},n=0;ids.forEach(function(id){var it=item(id);if(it&&it.img)n++});
+var go=function(){if(!n)return paint(imgs,share);ids.forEach(function(id){var it=item(id);if(!it||!it.img)return;var im=new Image();if(!it.cus)im.crossOrigin='anonymous';im.onload=function(){imgs[id]=im;if(!--n)paint(imgs,share)};im.onerror=function(){if(!--n)paint(imgs,share)};im.src=it.img})};
+if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('700 30px Oswald'),document.fonts.load('600 14px Inter')]).then(go,go);else go()}
+var KS={sq:[96,96],px:[96,96],img:[96,96],wide:[150,86],cover:[84,126],txt:[120,60]};
+function drawTile(x,it,id,im,cx,cy,w,h,showName){var g=P[cur].groups,k=kind(it);x.save();rr(x,cx,cy,w,h,7);x.fillStyle='#241c30';x.fill();x.clip();
+if(im){x.imageSmoothingEnabled=k!='px';var pd=k=='px'?[w*.12,h*.08,w*.12,h*.22]:k=='sq'?[3,3,3,h*.16]:k=='wide'?[6,4,6,h*.2]:[0,0,0,0];var aw=w-pd[0]-pd[2],ah=h-pd[1]-pd[3],s=(k=='cover'||k=='img')?Math.max(aw/im.width,ah/im.height):Math.min(aw/im.width,ah/im.height);x.drawImage(im,cx+pd[0]+(aw-im.width*s)/2,cy+pd[1]+(ah-im.height*s)/2,im.width*s,im.height*s);x.imageSmoothingEnabled=true;
+if(showName&&k!='cover'){var gr=x.createLinearGradient(0,cy+h-24,0,cy+h);gr.addColorStop(0,'rgba(10,6,16,0)');gr.addColorStop(.5,'rgba(10,6,16,.92)');x.fillStyle=gr;x.fillRect(cx,cy+h-24,w,24);x.fillStyle='#fff';x.font='600 12px Inter,sans-serif';x.textAlign='center';var t=it.n;while(x.measureText(t).width>w-8&&t.length>3)t=t.slice(0,-2);if(t!=it.n)t=t.replace(/.$/,'\u2026');x.fillText(t,cx+w/2,cy+h-9);x.textAlign='left'}
+var gs=it.g||[];if(k!='px')gs.forEach(function(q,m){if(!g[q])return;x.beginPath();x.arc(cx+w-8-m*11,cy+8,4.5,0,7);x.fillStyle=g[q][1];x.fill();x.lineWidth=1;x.strokeStyle='rgba(0,0,0,.5)';x.stroke()})}
+else{x.fillStyle='#ECE8F0';x.font='600 14px Inter,sans-serif';var ls=wrap(x,it.n,w-16).slice(0,2);ls.forEach(function(l,m){x.fillText(l,cx+10,cy+h/2+(m-(ls.length-1)/2)*16)})}
+x.restore()}
+function paint(imgs,share){var W=1200,top=86,x,c=document.createElement('canvas'),d=Math.min(2,window.devicePixelRatio||1),H,title=(S.t||defTitle()).toUpperCase().slice(0,60),fk=P[cur].k;
+if(S.m=='rank'){var N=S.k.length,cols=fk=='cover'?(N<=10?5:N<=25?5:10):fk=='wide'?(N<=10?5:6):(N<=10?5:N<=25?7:10),G=12,PD=24,tw=Math.floor((W-PD*2-G*(cols-1))/cols),asp={cover:1.5,sq:1,px:1,img:1,wide:.58,txt:.5}[fk]||1,th=Math.round(tw*asp),rows=Math.ceil(N/cols);
+H=top+rows*(th+G)-G+24+46;c.width=W*d;c.height=H*d;x=c.getContext('2d');x.scale(d,d);head();
+S.k.forEach(function(id,j){var it=item(id);if(!it)return;var cx=PD+(j%cols)*(tw+G),cy=top+Math.floor(j/cols)*(th+G);drawTile(x,it,id,imgs[id],cx,cy,tw,th,true);var r=String(j+1),bw=Math.max(26,x.measureText(r).width+14);x.font='700 '+(tw>150?20:15)+'px Oswald,Impact,sans-serif';bw=Math.max(tw>150?34:26,x.measureText(r).width+14);var bh=tw>150?34:26;rr(x,cx+5,cy+5,bw,bh,bh/2);x.fillStyle='#FF009D';x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(r,cx+5+bw/2,cy+5+bh/2+1);x.textAlign='left'})}
+else{var LW=130,G2=6,PD2=10,hs,cols2;var sz=function(it){return KS[kind(it)]||KS.txt};
+var rowsOf=function(r){var lines=[],line=[],lw=0,mx=W-LW-PD2*2;r.i.forEach(function(id){var it=item(id);if(!it)return;var s=sz(it);if(lw+s[0]>mx&&line.length){lines.push(line);line=[];lw=0}line.push([id,s]);lw+=s[0]+G2});if(line.length)lines.push(line);return lines};
+var L=S.r.map(rowsOf);hs=L.map(function(ls){var h=ls.reduce(function(a,l){return a+Math.max.apply(null,l.map(function(z){return z[1][1]}))+G2},0)-G2+PD2*2;return Math.max(86,h)});
+H=top+hs.reduce(function(a,b){return a+b+1},0)+46;c.width=W*d;c.height=H*d;x=c.getContext('2d');x.scale(d,d);head();var y=top;
+S.r.forEach(function(r,k){var h=hs[k];x.fillStyle=r.c;x.fillRect(0,y,LW,h);x.fillStyle='#111';var fs=r.l.length>6?22:34;x.font='700 '+fs+'px Oswald,Impact,sans-serif';x.textAlign='center';var ls=wrap(x,r.l,LW-14);ls.forEach(function(l,j){x.fillText(l,LW/2,y+h/2+(j-(ls.length-1)/2)*fs*1.05)});x.textAlign='left';x.fillStyle='#120d19';x.fillRect(LW,y,W-LW,h);
+var yy=y+PD2;L[k].forEach(function(line){var lh=Math.max.apply(null,line.map(function(z){return z[1][1]})),xx=LW+PD2;line.forEach(function(z){var it=item(z[0]);drawTile(x,it,z[0],imgs[z[0]],xx,yy+(lh-z[1][1])/2,z[1][0],z[1][1],true);xx+=z[1][0]+G2});yy+=lh+G2});
+y+=h;x.fillStyle='#2e2638';x.fillRect(0,y,W,1);y+=1})}
+x.fillStyle='#a59cb0';x.font='500 13px Inter,sans-serif';x.fillText('Made with the NLM Tier List Maker',24,H-22);x.fillStyle='#FF009D';x.font='700 18px Oswald,Impact,sans-serif';x.textAlign='right';x.fillText('NEONLIGHTSMEDIA.COM',W-24,H-22);x.textAlign='left';
+function head(){x.fillStyle='#05010b';x.fillRect(0,0,W,H);x.fillStyle='#FF009D';x.font='700 38px Oswald,Impact,sans-serif';x.textBaseline='middle';x.fillText(title,24,44)}
+var fn=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
+try{c.toBlob(function(bl){if(!bl){msg('Couldn\'t make the image.');return}if(share){var f=new File([bl],fn,{type:'image/png'});navigator.share({files:[f],title:S.t||defTitle()}).catch(function(){});msg('');return}var a=document.createElement('a'),u=URL.createObjectURL(bl);a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg('Image saved.')},'image/png')}catch(er){msg('Couldn\'t make the image in this browser.')}}
+try{if(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]})&&matchMedia('(pointer:coarse)').matches)Q('[data-a=shareimg]').classList.remove('hide')}catch(e){}
+// init
+function fromHash(){var h=decodeURIComponent(location.hash.slice(1)),m=h.split('/'),p=P[m[0]]?m[0]:null;if(!p)return false;var sh=null;cur=p;if(m[1]){try{sh=decode(m[1])}catch(e){msg('That share link looks broken, so here is your own list.')}}load(p,sh);if(sh){save();msg('Shared list loaded. It\'s yours to change now.');try{history.replaceState(null,'','#'+p)}catch(e){}}return true}
+window.addEventListener('hashchange',function(){fromHash()});
+if(!fromHash())load(P[store('nlmtl2:last')]?store('nlmtl2:last'):(R.dataset.start||'goty-2026'));
+})();
+</script>
