@@ -68,6 +68,15 @@
 #nlmdg .res .acts .rd{border-color:#FF4500}
 #nlmdg .res .acts svg{width:16px;height:16px}
 #nlmdg .res .nx{margin:14px 0 0;color:var(--mu);font-size:14px}
+#nlmdg .res .xl{margin:10px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px}
+#nlmdg .res .xl a{color:var(--pk2);font:600 14px/1.3 Inter,sans-serif;text-decoration:none}
+#nlmdg .res .xl a:hover{text-decoration:underline}
+#nlmdg .res .nxg{display:inline-flex;align-items:center;justify-content:center;margin:18px 0 0;min-height:46px;padding:0 24px;border-radius:999px;background:var(--pk);color:#fff!important;font:700 16px/1 Inter,sans-serif;text-decoration:none!important;box-shadow:0 8px 24px rgba(255,0,157,.25);transition:transform .15s}
+#nlmdg .res .nxg:hover{transform:translateY(-1px)}
+#nlmdg .res .nxs{margin:8px 0 0;color:var(--mu);font-size:13px}
+#nlmdg .res .nxd{margin:16px 0 0;color:#fff;font-size:15px}
+#nlmdg .res .nxd a{color:var(--pk2)}
+
 #nlmdg .res .nx b{color:#fff;font-variant-numeric:tabular-nums}
 #nlmdg .res .nx a{color:var(--pk2)}
 #nlmdg .note{min-height:22px;margin:8px 0 0;text-align:center;color:var(--ye);font-size:14px}
@@ -158,6 +167,9 @@ function pstreak(){var o=pget(),d=new Date(),t=Date.UTC(d.getUTCFullYear(),d.get
 var ks=Object.keys(o.d).filter(function(x){return pdone(o.d[x])}).sort(),best=0,run=0,prev=null;ks.forEach(function(x){var tt=Date.parse(x);run=(prev!==null&&tt-prev===864e5)?run+1:1;best=Math.max(best,run);prev=tt});return{cur:n,best:best}}
 function pfill(){var s=pstreak();QA('.pnav .stk').forEach(function(el){el.querySelector('b').textContent=s.cur;el.classList.toggle('on',s.cur>0);el.lastChild.nodeValue=s.cur==1?' day streak':' day streak'})}
 function pmark(g,v,date){var o=pget();o.d[date]=o.d[date]||{};var c=o.d[date][g];if(c&&c!='p'&&v=='p')return;o.d[date][g]=v;try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}pfill()}
+var PLINKS={'Grand Theft Auto VI':[['/gta-6','Everything on GTA 6'],['/tier-list-maker#gta-6-characters','Rank the GTA 6 characters']],'ARC Raiders':[['/arc-raiders','Our ARC Raiders hub'],['/tier-list-maker#arc-raiders-guns','Rank the ARC Raiders guns']],'Crimson Desert':[['/crimson-desert','Our Crimson Desert hub']],'Palworld':[['/palworld','Our Palworld hub'],['/tier-list-maker#palworld-pals','Rank the Pals']],'007 First Light':[['/007-first-light','Our 007 First Light hub']],'Overwatch 2':[['/tier-list-maker#overwatch-heroes','Rank the Overwatch heroes']],'Valorant':[['/tier-list-maker#valorant-agents','Rank the Valorant agents']],'Marvel Rivals':[['/tier-list-maker#marvel-rivals-heroes','Rank the Marvel Rivals heroes']],'Deadlock':[['/tier-list-maker#deadlock-heroes','Rank the Deadlock heroes']],'Dota 2':[['/tier-list-maker#dota-2-heroes','Rank the Dota 2 heroes']],'League of Legends':[['/tier-list-maker#lol-champions','Rank the LoL champions']],'Counter-Strike 2':[['/tier-list-maker#cs2-maps','Rank the CS2 maps']],'Super Smash Bros. Ultimate':[['/tier-list-maker#smash-ultimate-fighters','Rank the Smash fighters']],'The Binding of Isaac: Rebirth':[['/tier-list-maker#isaac-characters','Rank the Isaac characters']]};
+function pextra(n){var L=PLINKS[n];return L?'<p class="xl">'+L.map(function(l){return'<a href="'+l[0]+'">'+l[1]+' \u2192</a>'}).join('')+'</p>':''}
+function pnext(cur){var o=pget(),d=o.d[new Date().toISOString().slice(0,10)]||{},G=[['dg','/daily-game','Guess the Game'],['pc','/pixel-cover','Pixel Cover'],['ro','/release-order','Release Order']],n=G.filter(function(g){return g[0]!=cur&&(!d[g[0]]||d[g[0]]=='p')});if(n.length)return'<a class="nxg" href="'+n[0][1]+'">'+(d[n[0][0]]=='p'?'Finish ':'Next up: ')+n[0][2]+' \u2192</a>'+(n.length>1?'<p class="nxs">'+n.length+' daily games left today</p>':'<p class="nxs">Last one left today</p>');var s=pstreak().cur;return'<p class="nxd">All three done today'+(s?' \u00b7 \ud83d\udd25 '+s+'-day streak':'')+'. <a href="/tier-list-maker">Make a tier list</a> while you wait.</p>'}
 function dateOf(n){var s=D.s.split('-');return new Date(Date.UTC(+s[0],+s[1]-1,+s[2]+n-1)).toISOString().slice(0,10)}
 
 function st(g,v){var el=Q('.gm[data-g="'+g+'"] .sts'),c=Q('.gm[data-g="'+g+'"] .cta');el.className='sts';if(!v){el.textContent='Not played yet';c.innerHTML='Play &rarr;';return}if(v=='p'){el.classList.add('p');el.textContent='In progress';c.innerHTML='Finish it &rarr;';return}if(v[0]=='w'){el.classList.add('w');el.textContent=g=='ro'?'Sorted in '+v.slice(1):'Solved in '+v.slice(1);c.innerHTML='See it &rarr;';return}el.classList.add('x');el.textContent='Missed today';c.innerHTML='See it &rarr;'}
