@@ -28,7 +28,7 @@ try{var o=JSON.parse(localStorage.getItem('nlmplay:v1'))||{d:{}};day=o.d[today]|
 var ids=['dg','pc','ro'],open=ids.filter(function(g){return !day[g]||day[g]=='p'}),all=!open.length,pool=all?ids:open,g=pool[Math.floor(Math.random()*pool.length)],C=G[g];
 var nd=3-open.length,s=all?'\ud83d\udd25 '+stk+'-day streak. New puzzles at midnight UTC.':(stk?'\ud83d\udd25 '+stk+'-day NLM Play streak. '+(nd?nd+' of 3 done today.':'Play one to keep it going.'):C.s);
 var b=all?'All three done today':(day[g]=='p'?'You started this one':C.b),go=all?'See today\u2019s results \u2192':(day[g]=='p'?'Finish '+C.n+' \u2192':C.go),href=all?'/play':C.u,k=all?'NLM Play':C.k;
-fetch(B+C.f+'?d='+today).then(function(r){return r.json()}).then(function(D){
+function nlmStart(){fetch(B+C.f+'?d='+today).then(function(r){return r.json()}).then(function(D){
 var sp=D.s.split('-'),no=Math.max(1,Math.floor((Date.now()-Date.UTC(+sp[0],+sp[1]-1,+sp[2]))/864e5)+1),P=dec(D.p[(no-1)%D.p.length]),im='';
 if(g=='dg')im='<span class="im" role="img" aria-label="Zoomed-in mystery frame" style="background-image:url('+B+'i/'+P.i+'.webp);background-size:'+(P.z*100)+'% auto;background-position:'+P.f[0]+'% '+P.f[1]+'%"><i>#'+no+'</i></span>';
 else if(g=='pc')im='<span class="im" role="img" aria-label="Pixelated mystery cover"><canvas width="8" height="12"></canvas><i>#'+no+'</i></span>';
@@ -36,4 +36,5 @@ else{im='<span class="im" role="img" aria-label="Five game covers to sort"><span
 Array.prototype.forEach.call(els,function(el){
 el.innerHTML='<a class="nlmdg-c" href="'+href+'">'+im+'<span class="tx"><span class="k">'+k+'</span><b>'+b+'</b><span class="s">'+s+'</span><span class="go">'+go+'</span></span></a>';
 if(g=='pc'){var cv=el.querySelector('canvas'),x=cv.getContext('2d'),m=new Image();m.onload=function(){x.imageSmoothingEnabled=false;x.drawImage(m,0,0,8,12)};m.src=B+'c/'+P.i+'.webp'}})
-}).catch(function(){})})();
+}).catch(function(){})}
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)if(es[i].isIntersecting){io.disconnect();nlmStart();return}},{rootMargin:'800px 0px'});Array.prototype.forEach.call(els,function(el){io.observe(el)})}else nlmStart()})();
