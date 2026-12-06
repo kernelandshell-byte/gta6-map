@@ -26,7 +26,8 @@
   function wait() {
     var box = document.querySelector('.nlmx-more');
     if (box) { try { go(box); } catch (e) {} return; }
-    if (++tries < 45) setTimeout(wait, 700);
+    // the site script only loads its list once the reader nears the 2nd H3 (later on phones), so keep checking cheaply
+    if (++tries < 600) setTimeout(wait, 1000);
   }
 
   function go(box) {
