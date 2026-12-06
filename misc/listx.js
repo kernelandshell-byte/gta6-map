@@ -51,6 +51,7 @@
     older.classList.add('nlm-lm');
     var busy = false;
     older.addEventListener('click', function (e) {
+      var kb = e.detail === 0; // keyboard activation: move focus to the new posts
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
       if (busy) return;
@@ -78,7 +79,7 @@
           added.forEach(function (n) { prepImages(n, ref); });
           fixDates(grid);
           var first = added[0] && added[0].querySelector('a[href]');
-          if (first) { try { first.focus({ preventScroll: true }); } catch (e2) {} }
+          if (kb && first) { try { first.focus({ preventScroll: true }); } catch (e2) {} }
           var nx = d.querySelector('.blog-list-pagination .older a');
           if (nx) {
             older.setAttribute('href', nx.getAttribute('href'));
