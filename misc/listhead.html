@@ -1,0 +1,42 @@
+<style>
+html.nlm-f section[data-section-id="63c15eaf5d1ebd0900457dc8"],html.nlm-f .nlmx-yg{display:none!important}
+.nlmlh{margin:26px 0 6px;font:400 15px/1.45 Inter,"NLM Inter A","NLM Inter R",sans-serif;color:#e9e3f3}
+.nlmlh .k{margin:0;font:600 12px/1.2 Inter,"NLM Inter A","NLM Inter R",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f40c9b}
+.nlmlh h1{margin:6px 0 0;font:700 clamp(34px,5vw,58px)/1.02 Oswald,"NLM Oswald A","NLM Oswald R",Impact,sans-serif;text-transform:uppercase;color:#fff;letter-spacing:.01em}
+.nlmlh .tm{display:inline-block;margin-top:8px;color:#ff7ccc!important;font-weight:600;text-decoration:none!important}
+.nlmlh .tm:hover{text-decoration:underline!important}
+.nlmlh .bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:20px}
+.nlmlh .sb{position:relative;flex:1 1 320px;max-width:460px}
+.nlmlh input.search-input{display:block;width:100%;box-sizing:border-box;height:48px;margin:0;border:1px solid #3a2858;border-radius:999px;background:#100819;color:#fff;font:500 15px Inter,"NLM Inter A","NLM Inter R",sans-serif;padding:10px 18px 10px 46px;outline:none}
+.nlmlh input.search-input::placeholder{color:#8f86a0}
+.nlmlh .nlms .nlms-ic,.nlmlh .nlms .nlms-kbd,.nlmlh .nlms .nlms-clr{top:24px}
+.nlmlh .cs{display:flex;flex-wrap:wrap;gap:8px}
+.nlmlh .cs a{display:inline-block;padding:8px 14px;border:1px solid #2e1d45;border-radius:999px;background:#140b22;color:#e9e3f3!important;font:600 13px/1.2 Inter,"NLM Inter A","NLM Inter R",sans-serif;text-decoration:none!important;white-space:nowrap;transition:border-color .15s}
+.nlmlh .cs a:hover{border-color:#f40c9b}
+.nlmlh .cs a.on{background:#f40c9b;border-color:#f40c9b;color:#fff!important}
+@media (max-width:767px){.nlmlh{margin-top:18px}.nlmlh .bar{flex-direction:column;flex-wrap:nowrap;align-items:stretch}.nlmlh .sb,.nlmlh .cs{min-width:0}.nlmlh .sb{max-width:none;flex:none}.nlmlh .cs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6vw;padding:0 6vw}.nlmlh .cs::-webkit-scrollbar{display:none}}
+</style>
+<script>/* NLM list views: on category, tag, writer and older-posts pages, show what the page is and hide the homepage-only parts. Not related to Raptive. */
+(function(){try{
+var L=location,p=L.pathname,q=new URLSearchParams(L.search),k='',v='',m=p.match(/^\/blog\/(category|tag)\/([^\/?#]+)/);
+if(m){k=m[1];v=decodeURIComponent(m[2].replace(/\+/g,' '))}
+else if(p==='/'||p==='/blog'||p==='/blog/'){if(q.get('category')){k='category';v=q.get('category')}else if(q.get('tag')){k='tag';v=q.get('tag')}else if(q.get('author')){k='author';v=q.get('author')}else if(q.get('offset')){k='offset'}}
+if(!k)return;
+var CAT={guide:'Guides',guides:'Guides',review:'Reviews',news:'News',opinion:'Opinion','rumor mill':'Rumor Mill'};
+var AU={'63d4a80ab24cc745fcd52935':'Josh','6a5aaaa09359ff0b374cd25b':'Jori','6a5a6d828698ed372eee5f76':'Harper','6a58bd1572f08045be749d67':'Sunny','6a5aaa7b6ceacc2b8d5d20d8':'Doom','5f15b3aff236ff5d3ad1a868':'NLM Guide Team'};
+var TEAM={Josh:1,Jori:1,Harper:1};
+var E=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var t,kick,extra='';
+if(k==='category'){t=CAT[v.toLowerCase()]||v;kick='Category'}
+else if(k==='tag'){t=v;kick='Tagged'}
+else if(k==='author'){t=AU[v]||'One writer';kick='Written by';if(TEAM[t])extra='<a class="tm" href="/write-for-us-authors">Meet the team &rarr;</a>'}
+else{t='Older posts';kick='Everything we have published'}
+document.documentElement.classList.add('nlm-f');
+document.title=t+' - NeonLightsMedia';
+var NAV=[['All','/'],['News','/blog?category=News'],['Reviews','/blog?category=Review'],['Opinion','/blog?category=Opinion'],['Guides','/blog?category=Guide'],['Rumor Mill','/blog?category=Rumor+Mill']];
+var on=k==='category'?t:(k==='offset'?'All':'');
+var chips=NAV.map(function(n){return'<a href="'+n[1]+'"'+(n[0]===on?' class="on" aria-current="page"':'')+'>'+n[0]+'</a>'}).join('');
+var h='<header class="nlmlh"><p class="k">'+E(kick)+'</p><h1>'+E(t)+'</h1>'+extra+'<div class="bar"><div class="sb"><input type="search" class="search-input nlm-search" placeholder="Search guides, news and games" aria-label="Search NeonLightsMedia"></div><nav class="cs" aria-label="Sections">'+chips+'</nav></div></header>';
+var s=document.currentScript;if(s)s.insertAdjacentHTML('beforebegin',h);
+}catch(e){}})();
+</script>
