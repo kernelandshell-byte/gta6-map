@@ -2,8 +2,8 @@
    Adds one extra same-game card near the top of a post, before the 2nd H3
    (or before the 4th paragraph on posts without sections).
    Reuses the "More on <game>" list the site script already loaded, so no extra request.
-   Never inserts on screen (no layout shift), never next to an ad, never close to
-   another Read next card, and only once per post. */
+   At most one card per ~600 words in total, never on screen (no layout shift),
+   never next to an ad, never close to another Read next card. */
 (function () {
   'use strict';
   if (window.__nlmEarly) return;
@@ -55,10 +55,16 @@
 
     var hs = $$('h3', content).filter(function (h) { return !h.closest('.nlmx-cl'); });
     var ps = $$('p', content).filter(function (p) { return !p.closest('li, blockquote, .nlmx-cl, a') && words(p) > 6; });
+    // all running text, lists included, to measure where things sit
+    var txt = $$('p', content).filter(function (p) { return !p.closest('.nlmx-cl, a'); });
+    function wpos(el) { var w = 0; txt.forEach(function (p) { if (after(p, el)) w += words(p); }); return w; }
     var total = 0;
-    ps.forEach(function (p) { total += words(p); });
+    txt.forEach(function (p) { total += words(p); });
     if (total < 350) return;
     var rn = $$('a.nlmx-rn', content);
+    // roughly one card per 600 words, like the big guide sites: 1 under 700 words, 2 under 1,400, 3 above
+    var budget = total < 700 ? 1 : (total < 1400 ? 2 : 3);
+    if (rn.length >= budget) return;
 
     // spots to try, in order: before the 2nd H3, inside the 2nd section after its first paragraph,
     // before the 3rd H3 (only if that is still in the first half), or before the 4th paragraph on posts without sections
@@ -74,14 +80,12 @@
 
     function okSpot(t) {
       // enough reading above it, so it never sits right under the hook
-      var before = 0;
-      ps.forEach(function (p) { if (after(p, t)) before += words(p); });
-      if (before < 120) return false;
-      // at least one full section between it and the first card the site script placed
+      var at = wpos(t);
+      if (at < 120) return false;
+      // well before the first card the site script placed (at least 300 words of reading in between)
       if (rn.length) {
         if (!after(t, rn[0])) return false;
-        var gap = hs.filter(function (h) { return after(t, h) && after(h, rn[0]); }).length;
-        if (gap < 1) return false;
+        if (wpos(rn[0]) - at < 300) return false;
       }
       // never touching an ad
       var host = t.parentElement && t === t.parentElement.firstElementChild ? (t.closest('.sqs-block') || t) : t;
