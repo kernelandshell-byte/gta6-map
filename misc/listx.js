@@ -106,9 +106,9 @@
     var h = document.createElement('div');
     h.className = 'nlm-latest';
     h.innerHTML = '<h2>Latest posts</h2>';
-    h.style.cssText = 'border-bottom:2px solid #f40c9b;padding-bottom:8px;margin:34px 0 16px';
+    h.style.cssText = 'border-bottom:2px solid #f40c9b;padding-bottom:8px;margin:34px 0 0';
     h.firstChild.style.cssText = 'font:700 24px/1.1 Oswald,"NLM Oswald A","NLM Oswald R",sans-serif;text-transform:uppercase;color:#f40c9b;margin:0';
-    g.parentNode.insertBefore(h, g);
+    yg.appendChild(h); // inside the Your games block so it shares its side padding
   }
 
   function init() { fixDates(); loadMore(); latestHead(); }
