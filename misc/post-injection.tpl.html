@@ -1,0 +1,122 @@
+<!-- NLM full post date, added 6 Dec 2026 (no Raptive code): "7 Aug" becomes "7 Aug 2026" -->
+<script>(function(){try{var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];var t=document.querySelector("time.blog-meta-item--date[datetime]");if(!t)return;var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(t.getAttribute("datetime"));if(!m)return;var s=t.querySelector("span")||t;s.textContent=(+m[3])+" "+M[+m[2]-1]+" "+m[1];}catch(e){}})();</script>
+<!-- NLM daily game card START, added 5 Dec 2026 (no Raptive code here). Shows today's daily game under every post. -->
+<div class="nlmdg-card" style="min-height:132px"></div><script src="https://kernelandshell-byte.github.io/gta6-map/dg/card.js" async></script>
+<!-- NLM daily game card END -->
+
+<!-- NLM post meta + table of contents, rewritten 7 Dec 2026 (no Raptive code). No extra page request, no page-wide watchers. -->
+<style>
+/* UPDATED label */
+.updated-date-wrapper{font-family:'Oswald','NLM Oswald A','NLM Oswald R',sans-serif!important;text-transform:uppercase!important;font-weight:700;font-size:16px;color:#FF1493;line-height:1.5}
+/* writer avatar in the byline, drawn by CSS so it is there from the first paint */
+article.author-josh .blog-author-name::before,article.author-harper .blog-author-name::before,article.author-jori .blog-author-name::before{content:"";display:inline-block;width:28px;height:28px;margin-right:8px;vertical-align:middle;border-radius:50%;background:#1b1029 center/cover no-repeat;box-shadow:0 0 0 2px #ff2e93}
+article.author-josh .blog-author-name::before{background-image:url(https://kernelandshell-byte.github.io/gta6-map/authors/av/josh.webp)}
+article.author-harper .blog-author-name::before{background-image:url(https://kernelandshell-byte.github.io/gta6-map/authors/av/harper.webp)}
+article.author-jori .blog-author-name::before{background-image:url(https://kernelandshell-byte.github.io/gta6-map/authors/av/jori.webp)}
+/* table of contents */
+.blog-item-content h3,.blog-item-content h4{scroll-margin-top:10vh}
+#custom-toc{scroll-margin-top:10vh;background:transparent;border-left:4px solid #FF1493;padding:10px 20px;margin:30px 0 40px;display:none;opacity:0;transition:opacity .3s ease-in-out,visibility .3s}
+#custom-toc .toc-header-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+#custom-toc .toc-title{font:400 24px/1.2 'Oswald','NLM Oswald A','NLM Oswald R',sans-serif;color:#FF1493;text-transform:uppercase;letter-spacing:normal}
+#custom-toc .toc-arrow{font-size:18px;color:#FF1493;transition:transform .3s ease}
+#custom-toc.is-collapsed .toc-arrow{transform:rotate(-90deg)}
+#custom-toc .toc-content-wrapper{overflow:hidden;transition:max-height .4s ease-out;max-height:2000px}
+#custom-toc.is-collapsed .toc-content-wrapper{max-height:0}
+#custom-toc ul{list-style:none;padding-left:0;margin:15px 0 0}
+#custom-toc li{margin-bottom:12px}
+#custom-toc li.h4{margin-left:20px}
+#custom-toc li a{text-decoration:none;color:#FF1493;font-family:'Oswald','NLM Oswald A','NLM Oswald R',sans-serif;font-size:16px;text-transform:uppercase}
+@media screen and (min-width:1450px){
+.blog-item-content{max-width:800px!important;margin:0 auto!important}
+.blog-item-title,.blog-item-meta-wrapper{text-align:center;margin:0 auto!important;max-width:800px!important}
+#custom-toc{position:fixed;left:calc(50% - 720px);width:260px;border-left:none;border-right:2px solid #FF1493;padding:0 20px 20px 0;margin:0;max-height:calc(100vh - 250px);overflow-y:auto;z-index:99}
+}
+</style>
+<script>
+(function(){
+  var id = (document.body.id || '').replace(/^item-/, '');
+  __MAJORUPD__
+  var mu = majorUpd[id];
+  if (mu) {
+    var dEl = document.querySelector('.blog-meta-item--date');
+    if (dEl) dEl.innerHTML = '<span class="updated-date-wrapper">UPDATED: ' + new Date(mu + 'T12:00:00').toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) + '</span>';
+  }
+
+  /* Table of contents for guides and reviews (read from the article's category classes, so it is in place before the first paint) */
+  var art = document.querySelector('article.h-entry');
+  var content = document.querySelector('.blog-item-content');
+  if (!art || !content || document.getElementById('custom-toc')) return;
+  if (!/(^|\s)category-(guide|guides|review|deep-dive)(\s|$)/.test(art.className)) return;
+  var heads = content.querySelectorAll('h3, h4');
+  if (!heads.length) return;
+
+  var nav = document.createElement('nav');
+  nav.id = 'custom-toc';
+  nav.setAttribute('aria-label', 'Table of contents');
+  nav.innerHTML = '<button type="button" class="toc-header-row" aria-expanded="true"><span class="toc-title">Table of contents</span><span class="toc-arrow" aria-hidden="true">▼</span></button><div class="toc-content-wrapper"><ul></ul></div>';
+  var btn = nav.querySelector('button');
+  btn.addEventListener('click', function () { var c = nav.classList.toggle('is-collapsed'); btn.setAttribute('aria-expanded', c ? 'false' : 'true'); });
+
+  var ul = nav.querySelector('ul'), seen = {};
+  Array.prototype.forEach.call(heads, function (h) {
+    var txt = h.textContent.trim();
+    var aid = h.id || txt.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-') || 'section';
+    if (seen[aid]) aid += '-' + (++seen[aid]); else seen[aid] = 1;
+    h.id = aid;
+    var li = document.createElement('li');
+    if (h.tagName === 'H4') li.className = 'h4';
+    var a = document.createElement('a');
+    a.href = '#' + aid;
+    a.textContent = txt;
+    li.appendChild(a);
+    ul.appendChild(li);
+  });
+
+  var firstImage = content.querySelector('.sqs-block-image');
+  if (firstImage) firstImage.parentNode.insertBefore(nav, firstImage.nextSibling);
+  else content.insertBefore(nav, content.firstChild);
+  nav.style.display = 'block';
+  requestAnimationFrame(function () { nav.style.opacity = '1'; });
+
+  /* wide screens: the list sits in the left margin, follows the title, and fades out at the end of the article */
+  if (window.innerWidth >= 1450) {
+    var title = document.querySelector('.blog-item-title'), ticking = false;
+    if (!title) return;
+    var place = function () {
+      ticking = false;
+      var t = title.getBoundingClientRect().top;
+      nav.style.top = (t < 150 ? 150 : t) + 'px';
+      var hide = nav.getBoundingClientRect().bottom >= content.getBoundingClientRect().bottom - 20;
+      nav.style.opacity = hide ? '0' : '1';
+      nav.style.visibility = hide ? 'hidden' : 'visible';
+    };
+    var queue = function () { if (!ticking) { ticking = true; requestAnimationFrame(place); } };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    place();
+  }
+})();
+</script>
+
+<!-- NLM post-end tidy, added 2 Dec 2026: hides the old in-body "Featured" latest-posts lists (the More on... grid replaces them), lines the tags and writer card up with the article column, tags as chips. No Raptive code here. -->
+<style>
+.blog-item-content .sqs-block-summary-v2{display:none!important}
+.blog-item-wrapper .blog-meta-item--tags,.blog-item-wrapper .nlm-ab{box-sizing:border-box;max-width:800px;margin-left:auto!important;margin-right:auto!important}
+.blog-item-wrapper .blog-meta-item--tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:26px!important;margin-bottom:14px!important}
+.blog-item-wrapper .blog-meta-item--tags:before{content:"Tagged";font:600 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8f86a0;margin-right:2px}
+.blog-item-wrapper .blog-item-tag-wrapper:after,.blog-item-wrapper .blog-item-tag-wrapper:before{content:none!important}
+.blog-item-wrapper .blog-item-tag{display:inline-block;font:600 12px/1.2 Inter,sans-serif!important;text-transform:uppercase;letter-spacing:.04em;color:#fff!important;background:#22153a;border:1px solid #3a2858;border-radius:999px;padding:6px 12px;text-decoration:none!important;transition:border-color .2s,color .2s}
+.blog-item-wrapper .blog-item-tag:hover{border-color:#f40c9b;color:#f40c9b!important}
+.blog-item-wrapper .blog-item-author-profile-wrapper{box-sizing:border-box;max-width:800px;margin:12px auto 0!important;padding:14px 18px;border:1px solid rgba(244,12,155,.35);border-radius:12px;background:#0d0716;display:flex;align-items:center;gap:10px}
+.blog-item-wrapper .blog-item-author-profile-wrapper:before{content:"Written by";font:600 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8f86a0}
+.blog-item-wrapper .blog-item-author-profile-wrapper .author-name{font:700 17px/1.2 Oswald,sans-serif;text-transform:uppercase;color:#fff}
+</style>
+
+<!-- NLM early read-next card, added 6 Dec 2026 (no Raptive code touched): one extra same-game card near the top of short posts, never on screen, never next to an ad -->
+<script src="https://kernelandshell-byte.github.io/gta6-map/rn/early.js" async></script>
+
+<!-- NLM author links and author schema, added 7 Dec 2026 (no Raptive code): bylines go to /authors/ pages, Article author becomes a Person -->
+<script src="https://kernelandshell-byte.github.io/gta6-map/authors/author.js" defer></script>
+
+<!-- NLM reader stats, added 7 Dec 2026 (no Raptive code): sends read depth, time and click events to GA -->
+<script src="https://kernelandshell-byte.github.io/gta6-map/misc/events.js" defer></script>
