@@ -24,12 +24,12 @@ else if(p==='/'||p==='/blog'||p==='/blog/'){if(q.get('category')){k='category';v
 if(!k)return;
 var CAT={guide:'Guides',guides:'Guides',review:'Reviews',news:'News',opinion:'Opinion','rumor mill':'Rumor Mill'};
 var AU={'63d4a80ab24cc745fcd52935':'Josh','6a5aaaa09359ff0b374cd25b':'Jori','6a5a6d828698ed372eee5f76':'Harper','6a58bd1572f08045be749d67':'Sunny','6a5aaa7b6ceacc2b8d5d20d8':'Doom','5f15b3aff236ff5d3ad1a868':'NLM Guide Team'};
-var TEAM={Josh:1,Jori:1,Harper:1};
+var TEAM={Josh:'josh',Jori:'jori',Harper:'harper'};
 var E=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var t,kick,extra='';
 if(k==='category'){t=CAT[v.toLowerCase()]||v;kick='Category'}
 else if(k==='tag'){t=v;kick='Tagged'}
-else if(k==='author'){t=AU[v]||'One writer';kick='Written by';if(TEAM[t])extra='<a class="tm" href="/write-for-us-authors">Meet the team &rarr;</a>'}
+else if(k==='author'){t=AU[v]||'One writer';kick='Written by';if(TEAM[t])extra='<a class="tm" href="/authors/'+TEAM[t]+'">Full profile &rarr;</a>'}
 else{t='Older posts';kick='Everything we have published'}
 document.documentElement.classList.add('nlm-f');
 document.title=t+' - NeonLightsMedia';
