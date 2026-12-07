@@ -50,12 +50,12 @@
   }
   function check() {
     if (alive()) { restore(); return; }
-    if (!slots().length || Date.now() - start < 10000) return;
+    if (!slots().length || Date.now() - start < 3000) return;
     consentPending(function (pending) { if (!pending && !alive()) collapse(); });
   }
   function init() {
     start = Date.now();
-    var n = 0, iv = setInterval(function () { check(); if (++n > 60) clearInterval(iv); }, 2000);
+    var n = 0, iv = setInterval(function () { check(); if (++n > 120) clearInterval(iv); }, 1000);
   }
   if (document.readyState === 'complete') init(); else window.addEventListener('load', init);
 })();
