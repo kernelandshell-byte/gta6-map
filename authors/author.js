@@ -105,3 +105,44 @@
   function run() { authorPage(); post(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
+
+/* Post page UI: highlight the section you're reading in the table of contents,
+   and label the post navigation by date (the theme's "Previous" is the newer post). Not related to Raptive. */
+(function () {
+  'use strict';
+  function toc(n) {
+    var t = document.getElementById('custom-toc');
+    if (!t) { if ((n || 0) < 10) setTimeout(function () { toc((n || 0) + 1); }, 300); return; }
+    var items = [];
+    Array.prototype.forEach.call(t.querySelectorAll('a[href^="#"]'), function (a) {
+      var h = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+      if (h) items.push({ a: a, h: h });
+    });
+    if (!items.length) return;
+    var st = document.createElement('style');
+    st.textContent = '#custom-toc a.nlm-on{color:#fff!important}';
+    document.head.appendChild(st);
+    var cur = null, queued = false;
+    function upd() {
+      queued = false;
+      var line = window.innerHeight * 0.3, on = null;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].h.getBoundingClientRect().top <= line) on = items[i]; else break;
+      }
+      if (on === cur) return;
+      if (cur) cur.a.classList.remove('nlm-on');
+      if (on) on.a.classList.add('nlm-on');
+      cur = on;
+    }
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  }
+  function pager() {
+    var L = [['prev', 'Newer post'], ['next', 'Older post']];
+    L.forEach(function (x) {
+      Array.prototype.forEach.call(document.querySelectorAll('.item-pagination-link--' + x[0] + ' .item-pagination-prev-next, .item-pagination-link--' + x[0] + ' .visually-hidden'), function (e) { e.textContent = x[1]; });
+    });
+  }
+  function run() { pager(); toc(0); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();

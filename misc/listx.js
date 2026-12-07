@@ -96,7 +96,22 @@
     });
   }
 
-  function init() { fixDates(); loadMore(); }
+
+  // Homepage: label the main feed so it doesn't read as part of "Your games" above it.
+  function latestHead() {
+    var yg = document.querySelector('.nlmx-yg');
+    if (!yg || document.querySelector('.nlm-latest')) return;
+    var g = yg.nextElementSibling;
+    if (!g || !g.classList.contains('blog-list') || getComputedStyle(yg).display === 'none') return;
+    var h = document.createElement('div');
+    h.className = 'nlm-latest';
+    h.innerHTML = '<h2>Latest posts</h2>';
+    h.style.cssText = 'border-bottom:2px solid #f40c9b;padding-bottom:8px;margin:34px 0 16px';
+    h.firstChild.style.cssText = 'font:700 24px/1.1 Oswald,"NLM Oswald A","NLM Oswald R",sans-serif;text-transform:uppercase;color:#f40c9b;margin:0';
+    g.parentNode.insertBefore(h, g);
+  }
+
+  function init() { fixDates(); loadMore(); latestHead(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  window.addEventListener('load', function () { fixDates(); });
+  window.addEventListener('load', function () { fixDates(); latestHead(); setTimeout(latestHead, 1500); });
 })();
