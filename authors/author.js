@@ -125,7 +125,7 @@
     var cur = null, queued = false;
     function upd() {
       queued = false;
-      var line = window.innerHeight * 0.3, on = null;
+      var line = window.innerHeight * 0.45, on = null;
       for (var i = 0; i < items.length; i++) {
         if (items[i].h.getBoundingClientRect().top <= line) on = items[i]; else break;
       }
