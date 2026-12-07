@@ -25,19 +25,16 @@ CSS='''<style>
 </style>'''
 W={
  'josh':dict(id='63d4a80ab24cc745fcd52935',name='Josh',role='Founder and editor-in-chief',
-  bio=["Josh started NeonLightsMedia in early 2022 and still runs it as editor-in-chief. He studied game design and has been building gaming websites since he was 14.",
-       "He has sunk an unhealthy number of hours into The Binding of Isaac, loves strategy games and shooters, and has a real soft spot for rough-around-the-edges indies and AA games that try something weird.",
-       "On the site he writes the opinion columns and a lot of the guides for the big releases. If a game isn't worth your money, he'll be the first to say it."],
+  bio=["Josh started NeonLightsMedia in early 2022 and still runs it. He studied game design and has been building gaming websites since he was 14.",
+       "He has put an unhealthy number of hours into The Binding of Isaac, plays a lot of strategy games and shooters, and has a soft spot for rough indies and AA games that try something weird."],
   covers=[('GTA 6','/gta-6'),('ARC Raiders','/arc-raiders'),('Crimson Desert','/crimson-desert'),('Palworld','/palworld'),('007 First Light','/007-first-light'),('Fortnite','/blog/tag/Fortnite'),('Opinion','/blog/category/Opinion')]),
  'harper':dict(id='6a5a6d828698ed372eee5f76',name='Harper',role='Guides writer',
-  bio=["Harper plays the long ones all the way to the credits, then goes back for 100%. Most of her guides come out of that habit: achievement routes, collectible lists and build breakdowns.",
-       "Her week swings between a calm Stardew Valley farm and sweaty Overwatch and Marvel Rivals lobbies, and somehow she stays chill in both.",
-       "She writes a lot of the site's guides, from GTA 6 and Life is Strange: Reunion to Nintendo games like Zelda and Splatoon."],
+  bio=["Harper plays the long ones all the way to the credits, then goes back for 100%.",
+       "Most weeks it's a quiet Stardew Valley farm one evening and Overwatch or Marvel Rivals lobbies the next."],
   covers=[('GTA 6','/gta-6'),('Life is Strange: Reunion','/blog/tag/Life+is+Strange%3A+Reunion'),('Zelda','/blog/tag/Zelda'),('Splatoon','/blog/tag/Splatoon'),('Marvel','/blog/tag/Marvel'),('Guides','/blog/category/Guide')]),
  'jori':dict(id='6a5aaaa09359ff0b374cd25b',name='Jori',role='News and guides writer',
   bio=["Jori runs the news desk, which mostly means reading a lot of patch notes and working out which leaks are real.",
-       "He also writes the guides where the numbers matter most: costs, drop rates, requirements and what a patch actually changed, for games like Windrose, Crimson Desert, Halo and Diablo 4.",
-       "Off the clock it's Battlefield, ARC Raiders or Fortnite. Dry sense of humour, zero patience for games that waste your time."],
+       "Off the clock it's Battlefield, ARC Raiders or Fortnite."],
   covers=[('News','/blog/category/News'),('Windrose','/windrose'),('Crimson Desert','/crimson-desert'),('Halo','/blog/tag/Halo'),('Destiny','/blog/tag/Destiny'),('Diablo 4','/blog/tag/Diablo+4')]),
 }
 LINKS={'josh':[],'harper':[],'jori':[]}
