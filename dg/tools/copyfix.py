@@ -36,9 +36,9 @@ R = [
 ('<span>after miss 4</span>', '<span>after 4 misses</span>'),
 ('placeholder="Type a game&hellip;"', 'placeholder="Which game is it?"'),
 # ---------- Release Order ----------
-('<p class="lede">Five games. Put them in the order they came out, oldest at the top. You get three tries, and every game you place right locks in and shows its year.</p>',
- '<p class="lede">Think you know your release dates? Put these five in order, oldest on top. You&rsquo;ve got three tries.</p>'),
-('<p>Use the arrows to move each game up or down until the list runs from the oldest release at the top to the newest at the bottom, then hit Check order. Games in the right spot turn green, lock in place and show their release year, which usually helps you sort out the rest. You get three checks.</p>',
+('<p class="lede">Five games. Put them in the order they came out, newest at the top. You get three tries, and every game you place right locks in and shows its year.</p>',
+ '<p class="lede">Think you know your release dates? Put these five in order, newest on top. You&rsquo;ve got three tries.</p>'),
+('<p>Use the arrows to move each game up or down until the list runs from the newest release at the top to the oldest at the bottom, then hit Check order. Games in the right spot turn green, lock in place and show their release year, which usually helps you sort out the rest. You get three checks.</p>',
  '<p>Shuffle the games with the arrows, then hit Check order. Anything in the right spot turns green, locks and shows its year, which makes the rest a lot easier to place.</p>'),
 ('<p>The year is the first full release of that exact game, not an early access date or a later remaster. Everything you play is saved in your browser, and Past games has every earlier puzzle.</p>',
  '<p>We go by the first full release of that exact game, so early access and remasters don&rsquo;t count. Your results save in your browser, and Past games has every puzzle you missed.</p>'),

@@ -34,7 +34,7 @@ RO_CSS=r"""
 #nlmdg .rol .mv button:hover:not(:disabled){border-color:var(--pk)}
 #nlmdg .rol .mv button:disabled{opacity:.25;cursor:default}
 #nlmdg .rol .mv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-#nlmdg .ends{display:flex;justify-content:space-between;margin:0 0 6px;padding:0 4px;font:600 11px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+#nlmdg .ends.eb{margin:6px 0 0}#nlmdg .ends{display:flex;justify-content:space-between;margin:0 0 6px;padding:0 4px;font:600 11px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
 #nlmdg .chk{display:flex;gap:8px;margin:14px 0 0}
 #nlmdg .chk .go{flex:1;height:48px;border:0;border-radius:12px;background:var(--pk);color:#fff;font:700 16px Inter,sans-serif}
 #nlmdg .tries{display:flex;gap:6px;justify-content:center;margin:12px 0 0}
@@ -56,11 +56,11 @@ def ro_block():
 <header class="hd">
 <p class="kick">NLM Play &middot; Daily game</p>
 <h1>Release order</h1>
-<p class="lede">Five games. Put them in the order they came out, oldest at the top. You get three tries, and every game you place right locks in and shows its year.</p>
+<p class="lede">Five games. Put them in the order they came out, newest at the top. You get three tries, and every game you place right locks in and shows its year.</p>
 </header>
 """+TOPBAR+"""
-<div class="ends"><span>Oldest</span><span>Newest</span></div>
-<ol class="rol" aria-live="polite">"""+rows+"""</ol>
+<div class="ends"><span>Newest</span></div>
+<ol class="rol" aria-live="polite">"""+rows+"""</ol><div class="ends eb"><span>Oldest</span></div>
 <div class="chk"><button type="button" class="go" data-a="check">Check order</button></div>
 <div class="tries" aria-hidden="true"><i></i><i></i><i></i></div>
 <p class="note" aria-live="polite"></p>
@@ -68,7 +68,7 @@ def ro_block():
 """+MODAL+"""
 <section class="info">
 <h2>How to play</h2>
-<p>Use the arrows to move each game up or down until the list runs from the oldest release at the top to the newest at the bottom, then hit Check order. Games in the right spot turn green, lock in place and show their release year, which usually helps you sort out the rest. You get three checks.</p>
+<p>Use the arrows to move each game up or down until the list runs from the newest release at the top to the oldest at the bottom, then hit Check order. Games in the right spot turn green, lock in place and show their release year, which usually helps you sort out the rest. You get three checks.</p>
 <p>The year is the first full release of that exact game, not an early access date or a later remaster. Everything you play is saved in your browser, and Past games has every earlier puzzle.</p>
 <h2>More daily games</h2>
 <p>Release Order is part of <a href="/play">NLM Play</a>, next to <a href="/daily-game">Guess the Game</a> and <a href="/pixel-cover">Pixel Cover</a>. Finish at least one of them a day to keep your streak going.</p>
@@ -89,15 +89,15 @@ function fmtDate(n){var s=D.s.split('-'),d=new Date(Date.UTC(+s[0],+s[1]-1,+s[2]
 function load(n){no=n;P=pz(n);msg('');Q('.num').textContent=n;Q('.dt').textContent=n===today?'Today':fmtDate(n);draw()}
 function target(r,L,i,d){var j=i+d;while(j>=0&&j<5&&L[j])j+=d;return j>=0&&j<5?j:-1}
 function draw(){var r=rec(no,P),done=isDone(r),L=locked(r),lis=QA('.rol li');
-for(var i=0;i<5;i++){var g=P.g[r.o[i]],li=lis[i],ok=done?r.o[i]===i:L[i];li.className=ok?'ok':(done?'bad':'');var im=li.querySelector('img');var src=BASE+'c/'+g[2]+'.webp';if(im.getAttribute('src')!==src){im.setAttribute('src',src)}
-li.querySelector('.nm').innerHTML=esc(g[0])+((ok||done)?'<small>'+g[1]+'</small>':'');var b=li.querySelectorAll('.mv button');b[0].disabled=done||L[i]||target(r,L,i,-1)<0;b[1].disabled=done||L[i]||target(r,L,i,1)<0;b[0].dataset.mv='-1';b[1].dataset.mv='1';b[0].dataset.i=i;b[1].dataset.i=i}
+for(var i=0;i<5;i++){var g=P.g[r.o[i]],li=lis[4-i],ok=done?r.o[i]===i:L[i];li.className=ok?'ok':(done?'bad':'');var im=li.querySelector('img');var src=BASE+'c/'+g[2]+'.webp';if(im.getAttribute('src')!==src){im.setAttribute('src',src)}
+li.querySelector('.nm').innerHTML=esc(g[0])+((ok||done)?'<small>'+g[1]+'</small>':'');var b=li.querySelectorAll('.mv button');b[0].disabled=done||L[i]||target(r,L,i,1)<0;b[1].disabled=done||L[i]||target(r,L,i,-1)<0;b[0].dataset.mv='1';b[1].dataset.mv='-1';b[0].dataset.i=i;b[1].dataset.i=i}
 QA('.tries i').forEach(function(e,k){e.className=k<r.t.length?(r.t[k].every(Boolean)?'w':'x'):''});
 Q('.chk').classList.toggle('hide',done);
 var rs=Q('.res');if(!done){rs.classList.add('hide');return}rs.classList.remove('hide');var w=won(r);
-rs.innerHTML='<h2>'+(w?(r.t.length==1?'Perfect first try':'Sorted in '+r.t.length):'Not quite')+'</h2><p class="meta">'+(w?'Every game in the right spot.':'Here&rsquo;s the real order:')+'</p>'+(w?'':'<ol class="ord">'+P.g.map(function(g){return'<li><b>'+g[1]+'</b>'+esc(g[0])+'</li>'}).join('')+'</ol>')+'<p class="grid" aria-label="Your checks">'+gridTxt(r).replace(/\n/g,'<br>')+'</p><div class="acts"><button type="button" class="pr" data-a="copy">Copy result</button>'+(navigator.share&&matchMedia('(pointer:coarse)').matches?'<button type="button" data-a="share">Share</button>':'')+'<button type="button" class="rd" data-a="reddit">"""+REDDIT_ICON+r"""Post on r/neonlightsmedia</button></div>'+(no===today?pnext('ro'):'')+'<p class="nx">'+(no===today?'Next game in <b class="cd">'+cdText()+'</b> &middot; <a href="/play">All daily games</a>':'This was game #'+no+'. <a href="#" data-a="today">Back to today&rsquo;s game</a>')+'</p>'}
-function gridTxt(r){return r.t.map(function(t){return t.map(function(x){return x?'🟩':'🟥'}).join('')}).join('\n')}
+rs.innerHTML='<h2>'+(w?(r.t.length==1?'Perfect first try':'Sorted in '+r.t.length):'Not quite')+'</h2><p class="meta">'+(w?'Every game in the right spot.':'Here&rsquo;s the real order:')+'</p>'+(w?'':'<ol class="ord">'+P.g.slice().reverse().map(function(g){return'<li><b>'+g[1]+'</b>'+esc(g[0])+'</li>'}).join('')+'</ol>')+'<p class="grid" aria-label="Your checks">'+gridTxt(r).replace(/\n/g,'<br>')+'</p><div class="acts"><button type="button" class="pr" data-a="copy">Copy result</button>'+(navigator.share&&matchMedia('(pointer:coarse)').matches?'<button type="button" data-a="share">Share</button>':'')+'<button type="button" class="rd" data-a="reddit">"""+REDDIT_ICON+r"""Post on r/neonlightsmedia</button></div>'+(no===today?pnext('ro'):'')+'<p class="nx">'+(no===today?'Next game in <b class="cd">'+cdText()+'</b> &middot; <a href="/play">All daily games</a>':'This was game #'+no+'. <a href="#" data-a="today">Back to today&rsquo;s game</a>')+'</p>'}
+function gridTxt(r){return r.t.map(function(t){return t.slice().reverse().map(function(x){return x?'🟩':'🟥'}).join('')}).join('\n')}
 function resText(){var r=rec(no,P);return'NLM Release Order #'+no+' '+(won(r)?r.t.length:'X')+'/3\n'+gridTxt(r)+'\n'+URL0}
-function move(i,d){var r=rec(no,P);if(isDone(r))return;var L=locked(r),j=target(r,L,i,d);if(j<0||L[i])return;var t=r.o[i];r.o[i]=r.o[j];r.o[j]=t;S.r[no]=r;sv();draw();var bt=QA('.rol li')[j].querySelectorAll('.mv button')[d<0?0:1];if(bt&&!bt.disabled)bt.focus();else{var o=QA('.rol li')[j].querySelector('.mv button:not(:disabled)');if(o)o.focus()}}
+function move(i,d){var r=rec(no,P);if(isDone(r))return;var L=locked(r),j=target(r,L,i,d);if(j<0||L[i])return;var t=r.o[i];r.o[i]=r.o[j];r.o[j]=t;S.r[no]=r;sv();draw();var bt=QA('.rol li')[4-j].querySelectorAll('.mv button')[d>0?0:1];if(bt&&!bt.disabled)bt.focus();else{var o=QA('.rol li')[4-j].querySelector('.mv button:not(:disabled)');if(o)o.focus()}}
 function check(){var r=rec(no,P);if(isDone(r))return;var res=r.o.map(function(v,i){return v===i});r.t.push(res);S.r[no]=r;sv();var n=res.filter(Boolean).length;
 msg(won(r)?'':isDone(r)?'':n+' of 5 in the right spot. '+(3-r.t.length)+' '+(3-r.t.length==1?'try':'tries')+' left.');draw();if(no===today)pmark('ro',isDone(r)?(won(r)?'w'+r.t.length:'x'):'p',dateOf(no))}
 function modal(h){Q('.mdc').innerHTML=h;Q('.md').classList.remove('hide');var c=Q('.md .cl');if(c)c.focus()}
