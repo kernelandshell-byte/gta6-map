@@ -20,6 +20,7 @@ CSS='''<style>
 .nlma-list .mt{font:600 12px/1.2 Inter,"NLM Inter A","NLM Inter R",sans-serif;color:#f40c9b}
 .nlma-list .tt{font:700 16px/1.25 Oswald,"NLM Oswald A","NLM Oswald R",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em}
 .nlma .more{display:inline-block;margin-top:14px;color:#ff7ccc!important;font-weight:600}
+@media (min-width:768px){.fe-block:has(.nlma){grid-column:2/26!important}}
 @media (max-width:767px){.nlma{font-size:16px}.nlma-list img,.nlma-list .ph{width:96px;height:54px}.nlma-list .tt{font-size:15px}.nlma-list{min-height:700px}}
 </style>'''
 W={
