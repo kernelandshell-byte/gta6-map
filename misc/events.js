@@ -23,7 +23,7 @@
   var tick = false;
   window.addEventListener('scroll', function () {
     if (tick) return; tick = true;
-    requestAnimationFrame(function () { tick = false; onScroll(); });
+    setTimeout(function () { tick = false; onScroll(); }, 150);
   }, { passive: true });
 
   /* Time actually spent on the page while the tab is visible */
