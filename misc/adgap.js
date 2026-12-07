@@ -1,62 +1,61 @@
-/* NLM: collapse empty ad boxes when ads can't load (ad blocker, no fill). Does not touch Raptive code, only hides its empty slots. */
+/* NLM: hide Raptive's empty ad boxes when ads can't run (ad blocker etc). Does not touch Raptive code. If ads start later, the boxes come back. */
 (function () {
   'use strict';
   var SEL = '.adthrive-ad,[id^="cls-video-container"]';
-  var html = document.documentElement, done = false, seen = new WeakSet();
+  var html = document.documentElement, start = Date.now(), styled = false;
   function slots() { return [].slice.call(document.querySelectorAll(SEL)); }
-  function filled() {
+  function alive() {
+    var gt = window.googletag;
+    if (gt && gt.apiReady === true && typeof gt.pubads === 'function') return true;
     return slots().some(function (s) { return s.querySelector('iframe,video'); });
   }
-  function collapse() {
-    if (done || filled()) return;
-    done = true;
-    var above = 0;
+  function aboveHeight() {
+    var h = 0;
     slots().forEach(function (s) {
       var r = s.getBoundingClientRect();
-      if (r.bottom <= 0) {
+      if (r.height && r.bottom <= 0) {
         var c = getComputedStyle(s);
-        above += r.height + (parseFloat(c.marginTop) || 0) + (parseFloat(c.marginBottom) || 0);
+        h += r.height + (parseFloat(c.marginTop) || 0) + (parseFloat(c.marginBottom) || 0);
       }
     });
-    var st = document.createElement('style');
-    st.textContent = 'html.nlm-noads .adthrive-ad,html.nlm-noads [id^="cls-video-container"]{display:none!important}';
-    document.head.appendChild(st);
+    return h;
+  }
+  function collapse() {
+    if (html.classList.contains('nlm-noads')) return;
+    if (!styled) {
+      var st = document.createElement('style');
+      st.textContent = 'html.nlm-noads .adthrive-ad,html.nlm-noads [id^="cls-video-container"]{display:none!important}';
+      document.head.appendChild(st); styled = true;
+    }
+    var up = aboveHeight();
     html.classList.add('nlm-noads');
-    if (above) window.scrollBy(0, -above);
+    if (up) window.scrollBy(0, -up);
   }
-  /* 1. Ad blocker: Google's ad script can't be fetched at all */
-  function probe() {
+  function restore() {
+    if (!html.classList.contains('nlm-noads')) return;
+    html.classList.remove('nlm-noads');
+    var down = aboveHeight();
+    if (down) window.scrollBy(0, down);
+  }
+  function consentPending(cb) {
+    if (typeof window.__tcfapi !== 'function') return cb(false);
+    var answered = false;
+    setTimeout(function () { if (!answered) { answered = true; cb(false); } }, 1500);
     try {
-      fetch('https://securepubads.g.doubleclick.net/tag/js/gpt.js', { mode: 'no-cors', cache: 'force-cache', credentials: 'omit' })
-        .then(function () {}, function () { if (slots().length) collapse(); else setTimeout(function () { if (slots().length) collapse(); }, 3000); });
-    } catch (e) {}
-  }
-  /* 2. No ads served: a slot sat in view for 8s and nothing on the page has filled */
-  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      var s = e.target;
-      if (e.intersectionRatio >= 0.5) {
-        if (!s._nlmT) s._nlmT = setTimeout(function () { if (!filled()) collapse(); }, 8000);
-      } else if (s._nlmT) { clearTimeout(s._nlmT); s._nlmT = 0; }
-    });
-  }, { threshold: [0, 0.5] }) : null;
-  function watch() {
-    if (!io || done) return;
-    slots().forEach(function (s) { if (!seen.has(s)) { seen.add(s); io.observe(s); } });
-  }
-  function startWatching() {
-    watch();
-    var n = 0, iv = setInterval(function () { watch(); if (done || ++n > 60) clearInterval(iv); }, 2000);
-  }
-  function afterConsent(cb) {
-    if (typeof window.__tcfapi !== 'function') return cb();
-    var fired = false;
-    try {
-      window.__tcfapi('addEventListener', 2, function (d, ok) {
-        if (!fired && ok && d && (d.eventStatus === 'tcloaded' || d.eventStatus === 'useractioncomplete')) { fired = true; cb(); }
+      window.__tcfapi('getTCData', 2, function (d, ok) {
+        if (answered) return; answered = true;
+        cb(!!(ok && d && d.eventStatus === 'cmpuishown'));
       });
-    } catch (e) { cb(); }
+    } catch (e) { if (!answered) { answered = true; cb(false); } }
   }
-  function init() { probe(); afterConsent(startWatching); }
+  function check() {
+    if (alive()) { restore(); return; }
+    if (!slots().length || Date.now() - start < 10000) return;
+    consentPending(function (pending) { if (!pending && !alive()) collapse(); });
+  }
+  function init() {
+    start = Date.now();
+    var n = 0, iv = setInterval(function () { check(); if (++n > 60) clearInterval(iv); }, 2000);
+  }
   if (document.readyState === 'complete') init(); else window.addEventListener('load', init);
 })();
