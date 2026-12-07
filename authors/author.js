@@ -1,14 +1,50 @@
-/* NLM author pages: latest posts by this writer. Not related to Raptive. */
+/* NLM writers: author page lists, profile links and post byline schema. Not related to Raptive. */
 (function () {
   'use strict';
+  var SITE = 'https://www.neonlightsmedia.com';
+  var LOGO = 'https://static1.squarespace.com/static/5f5a3ad1b3aa75691878d2a5/t/6b15e2fd49ce7d1d8be92879/1796596477714/nlm-home-social.jpg';
+  // Profile links per writer: [label, url]. Fill these in when the links are ready.
+  var W = {
+    '63d4a80ab24cc745fcd52935': { slug: 'josh', name: 'Josh', role: 'Founder and editor-in-chief', links: [] },
+    '6a5a6d828698ed372eee5f76': { slug: 'harper', name: 'Harper', role: 'Guides writer', links: [] },
+    '6a5aaaa09359ff0b374cd25b': { slug: 'jori', name: 'Jori', role: 'News and guides writer', links: [] }
+  };
+  var BY_NAME = {};
+  Object.keys(W).forEach(function (id) { W[id].id = id; BY_NAME[W[id].name] = W[id]; });
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function day(t) { var d = new Date(t); return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
-  function run() {
+  function url(w) { return SITE + '/authors/' + w.slug; }
+  function person(w) {
+    var p = { '@type': 'Person', '@id': url(w) + '#person', name: w.name, url: url(w), jobTitle: w.role,
+      worksFor: { '@type': 'Organization', name: 'NeonLightsMedia', url: SITE } };
+    if (w.links.length) p.sameAs = w.links.map(function (l) { return l[1]; });
+    return p;
+  }
+  function ldScripts() { return Array.prototype.slice.call(document.querySelectorAll('script[type="application/ld+json"]')); }
+
+  /* Author pages */
+  function authorPage() {
     Array.prototype.forEach.call(document.querySelectorAll('.nlma-list[data-author]'), function (box) {
       if (box.getAttribute('data-done')) return;
       box.setAttribute('data-done', '1');
-      var id = box.getAttribute('data-author'), n = +(box.getAttribute('data-n') || 10);
+      var id = box.getAttribute('data-author'), n = +(box.getAttribute('data-n') || 10), w = W[id];
+      if (w) {
+        if (w.links.length && !document.querySelector('.nlma .links')) {
+          var h = document.createElement('div');
+          h.innerHTML = '<h2>Find ' + esc(w.name) + ' online</h2><ul class="chips links">' + w.links.map(function (l) {
+            return '<li><a href="' + esc(l[1]) + '" rel="me noopener" target="_blank">' + esc(l[0]) + '</a></li>';
+          }).join('') + '</ul>';
+          var bio = document.querySelector('.nlma .bio');
+          if (bio) while (h.firstChild) bio.parentNode.insertBefore(h.lastChild, bio.nextSibling);
+        }
+        ldScripts().forEach(function (s) {
+          try {
+            var j = JSON.parse(s.textContent);
+            if (j['@type'] === 'ProfilePage') { j.mainEntity = person(w); s.textContent = JSON.stringify(j); }
+          } catch (e) {}
+        });
+      }
       fetch('/blog?author=' + id + '&format=json', { credentials: 'same-origin' })
         .then(function (r) { return r.json(); })
         .then(function (d) {
@@ -23,5 +59,43 @@
         .catch(function () { box.innerHTML = ''; });
     });
   }
+
+  /* Blog posts: byline links and Article author schema */
+  function post() {
+    if (!document.querySelector('.blog-item-wrapper, article.entry')) return;
+    var nameEl = document.querySelector('.blog-item-meta-wrapper .blog-author-name');
+    var name = nameEl ? nameEl.textContent.trim() : '';
+    var w = BY_NAME[name];
+    if (w) {
+      Array.prototype.forEach.call(document.querySelectorAll('a[href*="author=' + w.id + '"]'), function (a) { a.href = '/authors/' + w.slug; });
+      var tries = 0;
+      (function box() {
+        var n = document.querySelector('.nlm-ab .nlm-ab-n');
+        if (n && !n.querySelector('a')) {
+          n.innerHTML = '<a href="/authors/' + w.slug + '" style="color:inherit;text-decoration:none">' + esc(w.name) + '</a>';
+          var b = document.querySelector('.nlm-ab .nlm-ab-b');
+          if (b) b.insertAdjacentHTML('afterend', '<p class="nlm-ab-more" style="margin:6px 0 0;font:600 13px/1.3 Inter,sans-serif"><a href="/authors/' + w.slug + '" style="color:#ff7ccc">More from ' + esc(w.name) + ' &rarr;</a></p>');
+        } else if (!n && tries++ < 20) setTimeout(box, 250);
+      })();
+    }
+    ldScripts().forEach(function (s) {
+      try {
+        var j = JSON.parse(s.textContent);
+        if (!j.headline || typeof j.author !== 'string') return;
+        var a = j.author.trim();
+        if (BY_NAME[a]) j.author = person(BY_NAME[a]);
+        else if (/^NLM Guide Team$/i.test(a)) j.author = { '@type': 'Organization', name: 'NeonLightsMedia', url: SITE };
+        else j.author = { '@type': 'Person', name: a };
+        if (j.publisher) {
+          j.publisher['@type'] = 'Organization';
+          if (!j.publisher.url) j.publisher.url = SITE;
+          if (j.publisher.logo && !j.publisher.logo.url) j.publisher.logo.url = LOGO;
+        }
+        s.textContent = JSON.stringify(j);
+      } catch (e) {}
+    });
+  }
+
+  function run() { authorPage(); post(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
