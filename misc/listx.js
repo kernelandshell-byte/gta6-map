@@ -100,7 +100,7 @@
   // Homepage: label the main feed so it doesn't read as part of "Your games" above it.
   function latestHead() {
     var yg = document.querySelector('.nlmx-yg');
-    if (!yg || document.querySelector('.nlm-latest')) return;
+    if (!yg || yg.__nlmLt) return;
     var g = yg.nextElementSibling;
     if (!g || !g.classList.contains('blog-list') || getComputedStyle(yg).display === 'none') return;
     var h = document.createElement('div');
@@ -109,6 +109,11 @@
     h.style.cssText = 'border-bottom:2px solid #f40c9b;padding-bottom:8px;margin:34px 0 0';
     h.firstChild.style.cssText = 'font:700 24px/1.1 Oswald,"NLM Oswald A","NLM Oswald R",sans-serif;text-transform:uppercase;color:#f40c9b;margin:0';
     yg.appendChild(h); // inside the Your games block so it shares its side padding
+    // The Your games block re-renders when someone follows a game: put the heading back.
+    if (window.MutationObserver && !yg.__nlmLt) {
+      yg.__nlmLt = 1;
+      new MutationObserver(function () { if (!yg.querySelector('.nlm-latest')) yg.appendChild(h); }).observe(yg, { childList: true });
+    }
   }
 
   function init() { fixDates(); loadMore(); latestHead(); }
