@@ -6,11 +6,11 @@
   // Profile links per writer: [label, url]. Fill these in when the links are ready.
   var W = {
     '63d4a80ab24cc745fcd52935': { slug: 'josh', name: 'Josh', role: 'Founder and editor-in-chief', links: [],
-      box: 'Founder and editor', bio: "Started NeonLightsMedia in 2022. Way too many hours in The Binding of Isaac, strong opinions on everything else, and he'll tell you straight when a game isn't worth your money." },
+      box: 'Founder and editor', bio: "Josh started NeonLightsMedia in 2022 and still runs it. He covers strategy games, shooters and European indie projects, has put an unhealthy number of hours into The Binding of Isaac, and will tell you straight when a game isn't worth your money." },
     '6a5a6d828698ed372eee5f76': { slug: 'harper', name: 'Harper', role: 'Guides writer', links: [],
-      box: 'Guides and builds', bio: 'Plays the long ones to the credits, then goes back for 100%. Just as happy on a Stardew farm as in a sweaty Marvel Rivals lobby.' },
+      box: 'Guides and builds', bio: "Harper plays the long ones all the way to the credits, then goes back for 100%. Most weeks it's a quiet Stardew Valley farm one evening and Overwatch or Marvel Rivals lobbies the next." },
     '6a5aaaa09359ff0b374cd25b': { slug: 'jori', name: 'Jori', role: 'News and guides writer', links: [],
-      box: 'News and rumor mill', bio: "Runs the news desk and the Rumor Mill, and works out which leaks are actually real. Off the clock it's Battlefield and ARC Raiders." }
+      box: 'News and rumor mill', bio: "Jori runs the news desk, which mostly means reading a lot of patch notes and working out which leaks are real. Off the clock it's Battlefield, ARC Raiders or Fortnite." }
   };
   var AV = 'https://kernelandshell-byte.github.io/gta6-map/authors/av/';
   var BY_NAME = {};
@@ -144,5 +144,105 @@
     });
   }
   function run() { pager(); toc(0); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
+
+/* Post page: "Start here" strip for hub games, and same-game links in the post navigation.
+   Both only change things that are off screen (no layout shift) and never sit next to an ad. Not related to Raptive. */
+(function () {
+  'use strict';
+  if (window.__nlmHubPost) return;
+  window.__nlmHubPost = 1;
+  // tag -> hub page, display name and the three "Start here" guides (short label, path). Keep in step with the hub pages.
+  var HUBS = {
+    'GTA VI': { u: '/gta-6', n: 'GTA VI', s: [['Trophy list', '/blog/gta-6-trophy-list'], ['Every mission in order', '/blog/gta-vi-mission-list'], ['Focus explained', '/blog/gta-6-focus-ability']] },
+    'ARC Raiders': { u: '/arc-raiders', n: 'ARC Raiders', s: [['10 tips that keep you alive', '/blog/arc-raiders-10-advanced-tips'], ['Grenades and throwables', '/blog/arc-raiders-complete-throwables-grenade-guide'], ['Skill trees', '/blog/arc-raiders-skill-tree-guide']] },
+    'Crimson Desert': { u: '/crimson-desert', n: 'Crimson Desert', s: [["Beginner's guide", '/blog/crimson-desert-beginner-tips-guide'], ['Every boss location', '/blog/crimson-desert-all-boss-locations'], ['Marriage', '/blog/crimson-desert-marriage-guide']] },
+    'Windrose': { u: '/windrose', n: 'Windrose', s: [["Beginner's guide", '/blog/windrose-beginners-guide-tips'], ['Hidden mechanics', '/blog/windrose-hidden-mechanics-advanced-tips'], ['Resources', '/blog/windrose-resources-guide']] },
+    '007 First Light': { u: '/007-first-light', n: '007 First Light', s: [['All collectibles', '/blog/007-first-light-all-collectibles-hub'], ['Villains explained', '/blog/007-first-light-villains-explained'], ['Gadget tier list', '/blog/007-first-light-gadget-tier-list-guide']] },
+    'Palworld': { u: '/palworld', n: 'Palworld', s: [["Beginner's guide", '/blog/palworld-1-0-beginner-guide-starter-tips'], ['New passive skills', '/blog/palworld-all-new-passives-1-0-guide'], ['Fastest flying mounts', '/blog/palworld-best-flying-mounts-speed-tier-list']] }
+  };
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function path(h) { try { return new URL(h, location.href).pathname.replace(/\/$/, ''); } catch (e) { return ''; } }
+  function isAd(el) { return !!el && /adthrive|raptive/i.test((el.className || '') + ' ' + (el.id || '')); }
+  var here = path(location.href);
+
+  function hubOf() {
+    var wrap = document.querySelector('.blog-item-wrapper');
+    if (!wrap) return null;
+    var hit = null;
+    $$('a[href*="/blog/tag/"]', wrap).some(function (a) { var t = a.textContent.trim(); if (HUBS[t]) { hit = HUBS[t]; return true; } return false; });
+    return hit;
+  }
+
+  function startHere() {
+    var content = document.querySelector('.blog-item-content');
+    var hub = hubOf();
+    if (!content || !hub || document.querySelector('.nlm-sh')) return;
+    var links = hub.s.filter(function (l) { return l[1] !== here; });
+    if (!links.length) return;
+    var h = $$('h3', content).filter(function (x) { return !x.closest('.nlmx-cl,.nlmx-ac'); })[0];
+    if (!h) return;
+    // never move what the reader is looking at, and stay away from ad slots
+    if (h.getBoundingClientRect().top < window.innerHeight + 200) return;
+    var prev = h.parentElement && h === h.parentElement.firstElementChild ? h.closest('.sqs-block') : h;
+    if (prev && isAd(prev.previousElementSibling)) return;
+    if (!document.getElementById('nlm-sh-css')) {
+      var st = document.createElement('style');
+      st.id = 'nlm-sh-css';
+      st.textContent = '.nlm-sh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:26px 0;padding:12px 14px;border:1px solid rgba(244,12,155,.35);border-radius:12px;background:#0d0716;font:600 13px/1.3 Inter,"NLM Inter A","NLM Inter R",sans-serif}' +
+        '.nlm-sh .k{font:700 13px/1 Oswald,"NLM Oswald A","NLM Oswald R",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f40c9b;margin-right:2px}' +
+        '.nlm-sh a{color:#fff!important;text-decoration:none!important;background:#22153a;border:1px solid #3a2858;border-radius:999px;padding:6px 12px;transition:border-color .2s,color .2s}' +
+        '.nlm-sh a:hover,.nlm-sh a:focus{border-color:#f40c9b;color:#f40c9b!important}' +
+        '.nlm-sh a.all{background:none;border-color:transparent;color:#ff7ccc!important;padding-left:2px}';
+      document.head.appendChild(st);
+    }
+    var box = document.createElement('nav');
+    box.className = 'nlm-sh';
+    box.setAttribute('aria-label', 'Start here: ' + hub.n);
+    box.innerHTML = '<span class="k">New to ' + esc(hub.n) + '? Start here</span>' +
+      links.map(function (l) { return '<a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a>'; }).join('') +
+      '<a class="all" href="' + esc(hub.u) + '">All ' + esc(hub.n) + ' guides &rarr;</a>';
+    h.parentNode.insertBefore(box, h);
+  }
+
+  // Bottom navigation: point "newer / older" at posts about the same game when the site's
+  // "More on <game>" list has loaded. Falls back to the normal date order otherwise.
+  var tries = 0;
+  function pager() {
+    var box = document.querySelector('.nlmx-more');
+    if (!box) { if (++tries < 600) setTimeout(pager, 1000); return; }
+    var hd = box.querySelector('h2');
+    var m = hd && /^More on (.+)$/.exec(hd.textContent.trim());
+    if (!m) return;
+    var game = m[1], hub = HUBS[game];
+    if (hub) { var all = box.querySelector('a.all'); if (all && path(all.getAttribute('href')) !== hub.u) { all.href = hub.u; all.innerHTML = 'Everything on ' + esc(hub.n) + ' &rarr;'; } }
+    var raw = null;
+    try { raw = JSON.parse(sessionStorage.getItem('nlmx2:/blog/tag/' + encodeURIComponent(game) + '?format=main-content') || 'null'); } catch (e) {}
+    if (!raw || !raw.d) return;
+    var d = new DOMParser().parseFromString(raw.d, 'text/html'), list = [];
+    $$('article', d).forEach(function (a) {
+      var l = a.querySelector('.blog-title a, h1 a');
+      if (l) list.push({ u: path(l.getAttribute('href')), t: l.textContent.trim() });
+    });
+    var i = -1;
+    list.forEach(function (p, k) { if (p.u === here) i = k; });
+    if (i < 0 || list.length < 2) return;
+    var nav = document.querySelector('.item-pagination');
+    if (!nav || nav.getBoundingClientRect().top < window.innerHeight) return; // already on screen: leave it
+    [['prev', list[i - 1], 'Newer on '], ['next', list[i + 1], 'Older on ']].forEach(function (x) {
+      var a = nav.querySelector('.item-pagination-link--' + x[0]), p = x[1];
+      if (!a || !p) return;
+      var t = a.querySelector('.item-pagination-title');
+      if (!t) return;
+      a.href = p.u;
+      t.textContent = p.t;
+      $$('.item-pagination-prev-next, .visually-hidden', a).forEach(function (e) { e.textContent = x[2] + game; });
+    });
+  }
+
+  function run() { try { startHere(); } catch (e) {} pager(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();

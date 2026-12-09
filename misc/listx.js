@@ -116,7 +116,17 @@
     }
   }
 
-  function init() { fixDates(); loadMore(); latestHead(); }
+  // A tag or category with no posts left (for example a tag that was retired) should not be indexed.
+  function emptyList() {
+    if (!/^\/blog\/(tag|category)\//.test(location.pathname)) return;
+    if (document.querySelector('.blog-basic-grid article, .blog-list article')) return;
+    if (document.querySelector('meta[name="robots"][data-nlm]')) return;
+    var m = document.createElement('meta');
+    m.name = 'robots'; m.content = 'noindex, follow'; m.setAttribute('data-nlm', '1');
+    document.head.appendChild(m);
+  }
+
+  function init() { fixDates(); loadMore(); latestHead(); emptyList(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.addEventListener('load', function () { fixDates(); latestHead(); setTimeout(latestHead, 1500); });
 })();
