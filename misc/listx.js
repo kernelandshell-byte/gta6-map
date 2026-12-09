@@ -126,7 +126,19 @@
     document.head.appendChild(m);
   }
 
-  function init() { fixDates(); loadMore(); latestHead(); emptyList(); }
+  // Reviews section: link to the table of every review by score.
+  function reviewScores() {
+    if (!/^\/blog\/category\/Review\/?$/i.test(location.pathname)) return;
+    var h = document.querySelector('.nlmlh h1');
+    if (!h || document.querySelector('.nlmlh .nlm-rs')) return;
+    var a = document.createElement('a');
+    a.className = 'tm nlm-rs';
+    a.href = '/review-scores';
+    a.innerHTML = 'Every review by score &rarr;';
+    h.parentNode.insertBefore(a, h.nextSibling);
+  }
+
+  function init() { fixDates(); loadMore(); latestHead(); emptyList(); reviewScores(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.addEventListener('load', function () { fixDates(); latestHead(); setTimeout(latestHead, 1500); });
 })();
