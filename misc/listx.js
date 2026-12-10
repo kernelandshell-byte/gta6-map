@@ -76,7 +76,7 @@
             grid.insertBefore(n, nav);
             added.push(n);
           });
-          added.forEach(function (n) { prepImages(n, ref); });
+          added.forEach(function (n) { prepImages(n, ref); headings(n.parentNode); });
           fixDates(grid);
           var first = added[0] && added[0].querySelector('a[href]');
           if (kb && first) { try { first.focus({ preventScroll: true }); } catch (e2) {} }
@@ -138,7 +138,63 @@
     h.parentNode.insertBefore(a, h.nextSibling);
   }
 
-  function init() { fixDates(); loadMore(); latestHead(); emptyList(); reviewScores(); }
+  // One H1 per page: post titles in the feed become H2 (same classes, so they look the same).
+  // Category, tag and writer pages already have their own H1; on the homepage the site name takes it.
+  function headings(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll('.blog-basic-grid h1.blog-title, .blog-list h1.blog-title'), function (h) {
+      var n = document.createElement('h2');
+      Array.prototype.forEach.call(h.attributes, function (a) { n.setAttribute(a.name, a.value); });
+      while (h.firstChild) n.appendChild(h.firstChild);
+      h.parentNode.replaceChild(n, h);
+    });
+    if (root || document.querySelector('h1')) return;
+    // the header prints the site name twice (desktop and mobile bar): use the one on screen
+    var ts = Array.prototype.slice.call(document.querySelectorAll('.header-title-text'));
+    var t = ts.filter(function (e) { return e.offsetWidth > 0; })[0] || ts[0];
+    var a = t && t.querySelector('a');
+    if (a && !t.querySelector('h1')) {
+      var h1 = document.createElement('h1');
+      h1.style.cssText = 'all:unset;display:contents'; // no box of its own, so nothing moves
+      a.parentNode.insertBefore(h1, a);
+      h1.appendChild(a);
+    }
+  }
+
+  // Category, tag, writer and older-posts pages hide Editor's Picks. Stop its six cover images from
+  // being fetched at full size while hidden (this runs before the theme's image loader).
+  function skipHidden() {
+    if (!document.documentElement.classList.contains('nlm-f')) return;
+    Array.prototype.forEach.call(document.querySelectorAll('section[data-section-id="63c15eaf5d1ebd0900457dc8"] img'), function (img) {
+      if (img.getAttribute('src')) return;
+      ['data-src', 'data-image', 'data-load', 'srcset'].forEach(function (a) { img.removeAttribute(a); });
+      img.setAttribute('loading', 'lazy');
+    });
+  }
+
+  // Homepage "Your games" picker: offer every game that has a hub, not only the first six.
+  var MORE_HUBS = ['Fortnite', 'Resident Evil', 'Slay the Spire 2', 'Tomodachi Life', 'Pokemon'];
+  function moreGames() {
+    var yg = document.querySelector('.nlmx-yg');
+    if (!yg) return;
+    var add = function () {
+      var gl = yg.querySelector('.gl');
+      if (!gl || !gl.querySelector('button.pick[data-g]')) return; // only while the picker is showing
+      MORE_HUBS.forEach(function (g) {
+        if (gl.querySelector('button[data-g="' + g + '"]')) return;
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pick'; b.setAttribute('data-g', g); b.setAttribute('aria-pressed', 'false');
+        b.textContent = '+ ' + g;
+        gl.appendChild(b);
+      });
+    };
+    add();
+    if (window.MutationObserver && !yg.__nlmMg) {
+      yg.__nlmMg = 1;
+      new MutationObserver(add).observe(yg, { childList: true });
+    }
+  }
+
+  function init() { skipHidden(); headings(); fixDates(); loadMore(); latestHead(); moreGames(); emptyList(); reviewScores(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  window.addEventListener('load', function () { fixDates(); latestHead(); setTimeout(latestHead, 1500); });
+  window.addEventListener('load', function () { fixDates(); latestHead(); moreGames(); setTimeout(function () { latestHead(); moreGames(); }, 1500); });
 })();

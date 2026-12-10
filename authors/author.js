@@ -97,9 +97,59 @@
           if (!j.publisher.url) j.publisher.url = SITE;
           if (j.publisher.logo && !j.publisher.logo.url) j.publisher.logo.url = LOGO;
         }
+        // dateModified: Squarespace bumps it on every save, even a tag fix. Only a real update counts,
+        // and those show the UPDATED label (set from the majorUpd list in the post injection).
+        if (j.datePublished) {
+          var mod = j.datePublished, up = document.querySelector('.blog-meta-item--date .updated-date-wrapper');
+          var um = up && /(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})/.exec(up.textContent);
+          if (um && MON.indexOf(um[2]) >= 0) {
+            var iso = um[3] + '-' + ('0' + (MON.indexOf(um[2]) + 1)).slice(-2) + '-' + ('0' + um[1]).slice(-2);
+            if (iso > j.datePublished.slice(0, 10)) mod = iso + 'T12:00:00' + (/[+-]\d{2}:?\d{2}$/.exec(j.datePublished) || ['+0100'])[0];
+          }
+          j.dateModified = mod;
+        }
+        if (typeof j.image === 'string') j.image = j.image.replace(/^http:/, 'https:');
+        if (j.url && !j.mainEntityOfPage) j.mainEntityOfPage = { '@type': 'WebPage', '@id': j.url };
+        var md = document.querySelector('meta[name="description"]');
+        if (md && md.content && !j.description) j.description = md.content;
         s.textContent = JSON.stringify(j);
+        extras(j);
       } catch (e) {}
     });
+  }
+
+  /* Breadcrumbs for every post, and a Review block (score out of 10) on reviews. */
+  function addLd(id, obj) {
+    if (document.getElementById(id)) return;
+    var s = document.createElement('script');
+    s.type = 'application/ld+json'; s.id = id; s.textContent = JSON.stringify(obj);
+    document.head.appendChild(s);
+  }
+  function extras(art) {
+    var CAT = { guide: 'Guides', review: 'Reviews', news: 'News', opinion: 'Opinion', 'rumor mill': 'Rumor Mill' };
+    var c = document.querySelector('.blog-item-meta-wrapper a[href*="/blog/category/"], .blog-item-wrapper a[href*="/blog/category/"]');
+    var items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' }];
+    if (c) {
+      var cn = c.textContent.trim();
+      items.push({ '@type': 'ListItem', position: 2, name: CAT[cn.toLowerCase()] || cn, item: SITE + new URL(c.getAttribute('href'), location.href).pathname });
+    }
+    items.push({ '@type': 'ListItem', position: items.length + 1, name: art.headline });
+    addLd('nlm-ld-bc', { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items });
+
+    var el = document.querySelector('article.h-entry');
+    if (!el || !/(^|\s)category-review(\s|$)/.test(el.className)) return;
+    var slug = location.pathname.replace(/\/$/, '').split('/').pop();
+    fetch('https://kernelandshell-byte.github.io/gta6-map/authors/review-scores.json')
+      .then(function (r) { return r.json(); })
+      .then(function (m) {
+        var r = m[slug];
+        if (!r || !(r[1] >= 0 && r[1] <= 10)) return;
+        addLd('nlm-ld-rv', { '@context': 'https://schema.org', '@type': 'Review', url: art.url, headline: art.headline,
+          datePublished: art.datePublished, author: art.author, publisher: art.publisher,
+          itemReviewed: { '@type': 'VideoGame', name: r[0] },
+          reviewRating: { '@type': 'Rating', ratingValue: r[1], bestRating: 10, worstRating: 0 } });
+      })
+      .catch(function () {});
   }
 
   function run() { authorPage(); post(); }
