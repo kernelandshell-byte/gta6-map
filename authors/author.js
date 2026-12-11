@@ -3,13 +3,13 @@
   'use strict';
   var SITE = 'https://www.neonlightsmedia.com';
   var LOGO = 'https://static1.squarespace.com/static/5f5a3ad1b3aa75691878d2a5/t/6b15e2fd49ce7d1d8be92879/1796596477714/nlm-home-social.jpg';
-  // Profile links per writer: [label, url]. Fill these in when the links are ready.
+  // Profile links per writer: [label, url]. photo: shown on the author page only, never on posts.
   var W = {
-    '63d4a80ab24cc745fcd52935': { slug: 'josh', name: 'Josh', role: 'Founder and editor-in-chief', links: [],
+    '63d4a80ab24cc745fcd52935': { slug: 'josh', name: 'Josh', role: 'Founder and editor-in-chief', links: [['LinkedIn','https://www.linkedin.com/in/joshua-sascha-miguel-van-den-toorn-2982a4375/'],['Steam','https://steamcommunity.com/id/AngryWalnut/'],['X','https://x.com/kernelandshell'],['TikTok','https://www.tiktok.com/@theangrywalnut']], photo: 'https://kernelandshell-byte.github.io/gta6-map/authors/photo/josh.webp',
       box: 'Founder and editor', bio: "Josh started NeonLightsMedia in 2022 and still runs it. He covers strategy games, shooters and European indie projects, has put an unhealthy number of hours into The Binding of Isaac, and will tell you straight when a game isn't worth your money." },
-    '6a5a6d828698ed372eee5f76': { slug: 'harper', name: 'Harper', role: 'Guides writer', links: [],
+    '6a5a6d828698ed372eee5f76': { slug: 'harper', name: 'Harper', role: 'Guides writer', links: [['Steam','https://steamcommunity.com/id/c4ush/']],
       box: 'Guides and builds', bio: "Harper plays the long ones all the way to the credits, then goes back for 100%. Most weeks it's a quiet Stardew Valley farm one evening and Overwatch or Marvel Rivals lobbies the next." },
-    '6a5aaaa09359ff0b374cd25b': { slug: 'jori', name: 'Jori', role: 'News and guides writer', links: [],
+    '6a5aaaa09359ff0b374cd25b': { slug: 'jori', name: 'Jori', role: 'News and guides writer', links: [['Steam','https://steamcommunity.com/profiles/76561197967681169/'],['Bluesky','https://bsky.app/profile/arenaent.bsky.social']], photo: 'https://kernelandshell-byte.github.io/gta6-map/authors/photo/jori.webp',
       box: 'News and rumor mill', bio: "Jori runs the news desk, which mostly means reading a lot of patch notes and working out which leaks are real. Off the clock it's Battlefield, ARC Raiders or Fortnite." }
   };
   var AV = 'https://kernelandshell-byte.github.io/gta6-map/authors/av/';
@@ -23,6 +23,7 @@
     var p = { '@type': 'Person', '@id': url(w) + '#person', name: w.name, url: url(w), jobTitle: w.role,
       worksFor: { '@type': 'Organization', name: 'NeonLightsMedia', url: SITE } };
     if (w.links.length) p.sameAs = w.links.map(function (l) { return l[1]; });
+    if (w.photo) p.image = w.photo;
     return p;
   }
   function ldScripts() { return Array.prototype.slice.call(document.querySelectorAll('script[type="application/ld+json"]')); }
