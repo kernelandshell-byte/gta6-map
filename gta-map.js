@@ -321,7 +321,7 @@
       var catStore = store('nlm-cats-' + data.map, null), catOn = catStore.get();
       if (!catOn) { catOn = {}; X.cats.forEach(function (c) { catOn[c.id] = ['bus', 'atms', 'towables', 'chargers', 'street_food', 'encounters'].indexOf(c.id) < 0; }); }
       catOn.waink_landmarks = catOn.waink_landmarks !== false; state.lmOn = catOn.waink_landmarks;
-      var mks = X.markers.map(function (a) { var c = X.cats[a[0]]; return { id: c.id + '-' + Math.round(a[1] * 10) + '-' + Math.round(a[2] * 10), cat: c, pos: [a[1], a[2]], name: a[3], k: a[4] || 2 }; });
+      var mks = X.markers.map(function (a) { var c = X.cats[a[0]]; return { id: c.id + '-' + Math.round(a[1] * 10) + '-' + Math.round(a[2] * 10), cat: c, pos: [a[1], a[2]], name: a[3], k: a[4] || 2, c: a[5] || 1 }; });
       var mkById = {}; mks.forEach(function (m) { mkById[m.id] = m; });
       var GROUPS = []; X.cats.forEach(function (c) { if (c.n && GROUPS.indexOf(c.group) < 0) GROUPS.push(c.group); });
       var mgroup = L.layerGroup().addTo(map), made = {};
@@ -377,8 +377,8 @@
       map.on('moveend', cull);
       function catCount(c) {
         if (c.id === 'waink_landmarks') return [data.markers.filter(function (m) { return found[m.id]; }).length, data.markers.length];
-        var list = mks.filter(function (m) { return m.cat === c; });
-        return [list.filter(function (m) { return found[m.id]; }).length, list.length];
+        var list = mks.filter(function (m) { return m.cat === c; }), sum = function (l) { return l.reduce(function (t, m) { return t + m.c; }, 0); };
+        return [sum(list.filter(function (m) { return found[m.id]; })), sum(list)];
       }
       function renderCats() {
         if (!X.cats.length) { panes.cats.innerHTML = '<p class="nlm-help">Only the landmarks are on this map for now.</p>'; return; }
