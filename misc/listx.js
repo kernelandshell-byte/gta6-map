@@ -77,6 +77,7 @@
             added.push(n);
           });
           added.forEach(function (n) { prepImages(n, ref); headings(n.parentNode); });
+          featAlt(grid);
           fixDates(grid);
           var first = added[0] && added[0].querySelector('a[href]');
           if (kb && first) { try { first.focus({ preventScroll: true }); } catch (e2) {} }
@@ -194,7 +195,40 @@
     }
   }
 
-  function init() { skipHidden(); headings(); fixDates(); loadMore(); latestHead(); moreGames(); emptyList(); reviewScores(); }
+
+  // Featured images: Squarespace prints them with an empty alt (and Editor's Picks just repeats the title),
+  // and there is no field for it. Fill in a description from misc/feat-alt.json, keyed by file name.
+  // Anything not in the file falls back to the post title.
+  var ALT = null, ALT_WAIT = [];
+  function featAlt(root) {
+    var r = root || document;
+    var imgs = Array.prototype.filter.call(r.querySelectorAll('article .image-wrapper img, .summary-thumbnail img, section[data-section-id="63c15eaf5d1ebd0900457dc8"] img'), function (img) { return !img.hasAttribute('data-nalt'); });
+    if (!imgs.length) return;
+    if (!ALT) {
+      ALT_WAIT.push(root || null);
+      if (ALT_WAIT.length > 1) return;
+      fetch('https://kernelandshell-byte.github.io/gta6-map/misc/feat-alt.json')
+        .then(function (x) { return x.json(); })
+        .catch(function () { return {}; })
+        .then(function (m) { ALT = m || {}; var w = ALT_WAIT; ALT_WAIT = []; w.forEach(function (x) { featAlt(x); }); });
+      return;
+    }
+    imgs.forEach(function (img) {
+      var u = img.getAttribute('data-src') || img.getAttribute('data-image') || img.getAttribute('src') || '';
+      var f = u.split('?')[0].replace(/\/+$/, '').split('/').pop() || '';
+      try { f = decodeURIComponent(f.replace(/\+/g, ' ')); } catch (e) {}
+      var a = ALT[f];
+      if (!a && !img.getAttribute('alt')) {
+        var card = img.closest('article, .summary-item');
+        var t = card && card.querySelector('.blog-title, .summary-title, h1, h2');
+        a = t ? t.textContent.trim() : '';
+      }
+      if (a) img.setAttribute('alt', a);
+      img.setAttribute('data-nalt', '1');
+    });
+  }
+
+  function init() { skipHidden(); headings(); fixDates(); loadMore(); latestHead(); moreGames(); emptyList(); reviewScores(); featAlt(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  window.addEventListener('load', function () { fixDates(); latestHead(); moreGames(); setTimeout(function () { latestHead(); moreGames(); }, 1500); });
+  window.addEventListener('load', function () { fixDates(); latestHead(); moreGames(); featAlt(); setTimeout(function () { latestHead(); moreGames(); }, 1500); });
 })();
