@@ -10,12 +10,13 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.json')
 IP = 'https://images.squarespace-cdn.com/content/v1/5f5a3ad1b3aa75691878d2a5/'
 
 PAGES = [
-    ('NLM Play: daily video game puzzles', '/play', 'Daily games', ['daily game', 'puzzle', 'streak', 'wordle'], 'Three daily games about games: Guess the Game, Pixel Cover and Release Order.'),
+    ('NLM Play: daily video game puzzles', '/play', 'Daily games', ['daily game', 'puzzle', 'streak', 'wordle'], 'Four daily games about games: Where in Leonida, Guess the Game, Pixel Cover and Release Order.'),
+    ('Where in Leonida: daily GTA 6 map game', '/where-in-leonida', 'Daily games', ['where in leonida', 'GTA 6', 'GTA VI', 'map game', 'geoguessr', 'daily game'], 'Find five spots on the GTA 6 map from an unlabelled close-up.'),
     ('Guess the Game: daily trailer frame puzzle', '/daily-game', 'Daily games', ['guess the game', 'daily game', 'gamedle', 'puzzle'], 'Name the game from one zoomed-in frame of its trailer. Six guesses.'),
     ('Pixel Cover: guess the game from its pixelated cover', '/pixel-cover', 'Daily games', ['pixel', 'cover', 'daily game', 'puzzle'], 'A cover crushed down to a handful of pixels. Six guesses.'),
-    ('Release Order: sort five games by release year', '/release-order', 'Daily games', ['release order', 'timeline', 'daily game', 'puzzle'], 'Five games, oldest to newest, three tries.'),
+    ('Release Order: sort five games by release year', '/release-order', 'Daily games', ['release order', 'timeline', 'daily game', 'puzzle'], 'Put five games in order, newest on top. Three tries.'),
     ('Tier List Maker', '/tier-list-maker', 'Tools', ['tier list', 'ranking', 'maker', 'top 10'], 'Rank games, characters, heroes and maps, then save it as an image.'),
-    ('GTA 6 Interactive Map', '/gta-6-map', 'Tools', ['GTA VI', 'map', 'Leonida', 'Vice City'], 'Explore Leonida with every confirmed location from the trailers.'),
+    ('GTA 6 Interactive Map', '/gta-6-map', 'Tools', ['GTA VI', 'map', 'Leonida', 'Vice City'], 'Collectibles, safes, shops and landmarks across Leonida, with ticks, notes and routes.'),
     ('Video Game Release Calendar', '/release-calendar', 'Tools', ['release dates', 'calendar', 'upcoming games'], 'Every upcoming game release date we track, sorted by month.'),
     ('GTA 6 hub', '/gta-6', 'Hub', ['GTA VI', 'Rockstar', 'Grand Theft Auto'], 'Everything on GTA 6: guides, news and the map.'),
     ('ARC Raiders hub', '/arc-raiders', 'Hub', ['ARC Raiders', 'Embark'], 'ARC Raiders guides and news.'),
@@ -23,6 +24,12 @@ PAGES = [
     ('Windrose hub', '/windrose', 'Hub', ['Windrose'], 'Windrose guides and news.'),
     ('Palworld hub', '/palworld', 'Hub', ['Palworld', 'Pocketpair'], 'Palworld guides and news.'),
     ('007 First Light hub', '/007-first-light', 'Hub', ['007 First Light', 'James Bond', 'IO Interactive'], '007 First Light guides and news.'),
+    ('Fortnite hub', '/fortnite', 'Hub', ['Fortnite', 'Epic Games'], 'Fortnite guides and news.'),
+    ('Resident Evil hub', '/resident-evil', 'Hub', ['Resident Evil', 'Resident Evil Requiem', 'Capcom'], 'Resident Evil guides and news.'),
+    ('Slay the Spire 2 hub', '/slay-the-spire-2', 'Hub', ['Slay the Spire 2', 'Mega Crit'], 'Slay the Spire 2 guides and news.'),
+    ('Tomodachi Life hub', '/tomodachi-life', 'Hub', ['Tomodachi Life', 'Nintendo'], 'Tomodachi Life guides.'),
+    ('Pokemon hub', '/pokemon', 'Hub', ['Pokemon', 'Pokopia', 'Pokemon Champions'], 'Pokemon guides and news.'),
+    ('All review scores', '/review-scores', 'Reviews', ['reviews', 'scores', 'review scores'], 'Every NLM review in one table, sorted by score or date.'),
 ]
 
 def ctx():
