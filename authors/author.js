@@ -157,7 +157,7 @@
         if (!r || !(r[1] >= 0 && r[1] <= 10)) return;
         addLd('nlm-ld-rv', { '@context': 'https://schema.org', '@type': 'Review', url: art.url, headline: art.headline,
           datePublished: art.datePublished, author: art.author, publisher: art.publisher,
-          itemReviewed: { '@type': 'VideoGame', name: r[0] },
+          itemReviewed: { '@type': r[2] || 'VideoGame', name: r[0] },
           reviewRating: { '@type': 'Rating', ratingValue: r[1], bestRating: 10, worstRating: 0 } });
       })
       .catch(function () {});
