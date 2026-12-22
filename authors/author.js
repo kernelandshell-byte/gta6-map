@@ -118,6 +118,9 @@
             if (iso > j.datePublished.slice(0, 10)) mod = iso + 'T12:00:00' + (/[+-]\d{2}:?\d{2}$/.exec(j.datePublished) || ['+0100'])[0];
           }
           j.dateModified = mod;
+          // Squarespace writes its own save time into this tag too, so keep both dates the same.
+          var mm = document.querySelector('meta[itemprop="dateModified"]');
+          if (mm) mm.setAttribute('content', mod);
         }
         if (typeof j.image === 'string') j.image = j.image.replace(/^http:/, 'https:');
         if (j.url && !j.mainEntityOfPage) j.mainEntityOfPage = { '@type': 'WebPage', '@id': j.url };
