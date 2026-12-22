@@ -23,14 +23,19 @@ var G={
 dg:{f:'puzzles.json',u:'/daily-game',k:'NLM Guess the Game',b:'Can you name this game?',s:'We zoomed in way too far. Six tries.',go:'Play Guess the Game \u2192',n:'Guess the Game'},
 pc:{f:'covers.json',u:'/pixel-cover',k:'NLM Pixel Cover',b:'Name this pixelated cover',s:'Box art, but crunchy. Six tries.',go:'Play Pixel Cover \u2192',n:'Pixel Cover'},
 ro:{f:'ro.json',u:'/release-order',k:'NLM Release Order',b:'Which one came out first?',s:'Put five games in release order. Three tries.',go:'Play Release Order \u2192',n:'Release Order'}};
+G.wl={f:'wil.json',u:'/where-in-leonida',k:'NLM Where in Leonida',b:'Where in Leonida is this?',s:'Five spots from the GTA 6 map. Drop your pin.',go:'Play Where in Leonida \u2192',n:'Where in Leonida'};
 var today=new Date().toISOString().slice(0,10),day={},stk=0;
 try{var o=JSON.parse(localStorage.getItem('nlmplay:v1'))||{d:{}};day=o.d[today]||{};var dd=function(e){if(!e)return false;for(var g in e)if(e[g]&&e[g]!='p')return true;return false},nw=new Date(),t=Date.UTC(nw.getUTCFullYear(),nw.getUTCMonth(),nw.getUTCDate()),kk=function(x){return new Date(x).toISOString().slice(0,10)};if(!dd(o.d[kk(t)]))t-=864e5;while(dd(o.d[kk(t)])){stk++;t-=864e5}}catch(e){}
-var ids=['dg','pc','ro'],open=ids.filter(function(g){return !day[g]||day[g]=='p'}),all=!open.length,pool=all?ids:open,g=pool[Math.floor(Math.random()*pool.length)],C=G[g];
-var nd=3-open.length,s=all?'\ud83d\udd25 '+stk+'-day streak. New puzzles at midnight UTC.':(stk?'\ud83d\udd25 '+stk+'-day NLM Play streak. '+(nd?nd+' of 3 done today.':'Play one to keep it alive.'):C.s);
-var b=all?'All three done today':(day[g]=='p'?'You started this one':C.b),go=all?'See today\u2019s results \u2192':(day[g]=='p'?'Finish '+C.n+' \u2192':C.go),href=all?'/play':C.u,k=all?'NLM Play':C.k;
+var ids=['dg','pc','ro','wl'],open=ids.filter(function(g){return !day[g]||day[g]=='p'}),all=!open.length,pool=all?ids:open,g=pool[Math.floor(Math.random()*pool.length)];
+// GTA 6 posts always get the GTA 6 map game until it's done for the day
+if(!all&&open.indexOf('wl')>=0&&/^\/blog\/.*gta-(6|vi)\b/.test(location.pathname))g='wl';
+var C=G[g];
+var nd=4-open.length,s=all?'\ud83d\udd25 '+stk+'-day streak. New puzzles at midnight UTC.':(stk?'\ud83d\udd25 '+stk+'-day NLM Play streak. '+(nd?nd+' of 4 done today.':'Play one to keep it alive.'):C.s);
+var b=all?'All four done today':(day[g]=='p'?'You started this one':C.b),go=all?'See today\u2019s results \u2192':(day[g]=='p'?'Finish '+C.n+' \u2192':C.go),href=all?'/play':C.u,k=all?'NLM Play':C.k;
 function nlmStart(){fetch(B+C.f+'?d='+today).then(function(r){return r.json()}).then(function(D){
 var sp=D.s.split('-'),no=Math.max(1,Math.floor((Date.now()-Date.UTC(+sp[0],+sp[1]-1,+sp[2]))/864e5)+1),P=dec(D.p[(no-1)%D.p.length]),im='';
 if(g=='dg')im='<span class="im" role="img" aria-label="Zoomed-in mystery frame" style="background-image:url('+B+'i/'+P.i+'.webp);background-size:'+(P.z*100)+'% auto;background-position:'+P.f[0]+'% '+P.f[1]+'%"><i>#'+no+'</i></span>';
+else if(g=='wl')im='<span class="im" role="img" aria-label="A piece of the GTA 6 map" style="background-image:url('+B+'../tiles/5/'+Math.floor(P[0][0]/16)+'/'+Math.floor(P[0][1]/16)+'.webp);background-size:cover;background-position:center"><i>#'+no+'</i></span>';
 else if(g=='pc')im='<span class="im" role="img" aria-label="Pixelated mystery cover"><canvas width="8" height="12"></canvas><i>#'+no+'</i></span>';
 else{im='<span class="im" role="img" aria-label="Five game covers to sort"><span class="five">';P.o.forEach(function(ix){im+='<span style="background-image:url('+B+'c/'+P.g[ix][2]+'.webp)"></span>'});im+='</span><i>#'+no+'</i></span>'}
 Array.prototype.forEach.call(els,function(el){
