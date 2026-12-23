@@ -219,3 +219,18 @@
 
 .nlm-map .nlm-fs a{display:flex;align-items:center;justify-content:center}
 .nlm-map .nlm-fs a.on svg{transform:rotate(180deg)}
+
+/* card sets */
+.nlm-sets{display:grid;gap:6px}
+.nlm-set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);text-align:left;cursor:pointer}
+.nlm-set:hover{border-color:var(--pink)}
+.nlm-set .l{font-weight:600}
+.nlm-set .n{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.nlm-set .nlm-bar{grid-column:1/-1;display:block;height:5px}
+.nlm-set.done .n{color:#8dff5a}
+.nlm-set.done .nlm-bar i{background:#8dff5a}
+.nlm-sethead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px}
+.nlm-sethead span{color:var(--mute);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nlm-sel select{width:100%}
+.nlm-cardlist{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:0 8px}
+.nlm-cardlist li:first-child{border-top:0}

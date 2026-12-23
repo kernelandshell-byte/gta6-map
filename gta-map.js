@@ -21,10 +21,10 @@
         '<div class="nlm-top"><div class="nlm-title"><b>Loading map…</b></div><button class="nlm-btn nlm-toggle" type="button" aria-expanded="true">Menu</button></div>' +
         '<div class="nlm-search"><input type="search" placeholder="Search shops, collectibles, landmarks" aria-label="Search the map" autocomplete="off"><ul class="nlm-results" hidden aria-live="polite"></ul></div>' +
         '<div class="nlm-progress"><div class="nlm-bar"><i></i></div><span></span></div>' +
-        '<div class="nlm-tabs" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
-          '<button role="tab" data-tab="cats" aria-selected="true" aria-controls="nlm-p-cats">Map</button><button role="tab" data-tab="list" aria-selected="false" aria-controls="nlm-p-list">Landmarks</button><button role="tab" data-tab="route" aria-selected="false" aria-controls="nlm-p-route">Route <span class="nlm-badge" hidden></span></button><button role="tab" data-tab="more" aria-selected="false" aria-controls="nlm-p-more">Save</button>' +
+        '<div class="nlm-tabs" role="tablist" style="grid-template-columns:auto auto auto auto auto">' +
+          '<button role="tab" data-tab="cats" aria-selected="true" aria-controls="nlm-p-cats">Map</button><button role="tab" data-tab="cards" aria-selected="false" aria-controls="nlm-p-cards">Cards</button><button role="tab" data-tab="list" aria-selected="false" aria-controls="nlm-p-list">WAiNK</button><button role="tab" data-tab="route" aria-selected="false" aria-controls="nlm-p-route">Route <span class="nlm-badge" hidden></span></button><button role="tab" data-tab="more" aria-selected="false" aria-controls="nlm-p-more">Save</button>' +
         '</div>' +
-        '<div class="nlm-pane" role="tabpanel" id="nlm-p-cats" data-pane="cats"></div><div class="nlm-pane" role="tabpanel" id="nlm-p-list" data-pane="list" hidden></div><div class="nlm-pane" role="tabpanel" id="nlm-p-route" data-pane="route" hidden></div><div class="nlm-pane" role="tabpanel" id="nlm-p-more" data-pane="more" hidden></div>' +
+        '<div class="nlm-pane" role="tabpanel" id="nlm-p-cats" data-pane="cats"></div><div class="nlm-pane" role="tabpanel" id="nlm-p-cards" data-pane="cards" hidden></div><div class="nlm-pane" role="tabpanel" id="nlm-p-list" data-pane="list" hidden></div><div class="nlm-pane" role="tabpanel" id="nlm-p-route" data-pane="route" hidden></div><div class="nlm-pane" role="tabpanel" id="nlm-p-more" data-pane="more" hidden></div>' +
       '</aside>' +
       '<div class="nlm-canvas"><div class="nlm-leaflet"></div><div class="nlm-banner" hidden></div></div>';
     var $ = function (s) { return root.querySelector(s); };
@@ -89,7 +89,10 @@
         mk.on('popupopen', function () { wire(m, mk); post(m.id); });
         layers[m.id] = mk;
       });
+      var SETS = [], cards = [], cardSet = null, line2;
+      function isFound(m) { return !!found[m.id]; }
       var line = L.polyline([], { color: '#ff2e88', weight: 4, opacity: 0.9, lineJoin: 'round', interactive: false }).addTo(map);
+      line2 = L.polyline([], { color: '#ff2e88', weight: 4, opacity: 0.9, lineJoin: 'round', interactive: false }).addTo(map);
 
       function popup(m) {
         var inR = route.indexOf(m.id) >= 0;
@@ -124,7 +127,7 @@
       }
 
       function visible(m) {
-        if (!state.lmOn) return false;
+        if (!state.lmOn || cardSet) return false;
         if (!state.regions[m.region]) return false;
         if (state.irlOnly && !m.irl) return false;
         if (state.hideFound && found[m.id]) return false;
@@ -138,9 +141,10 @@
           var el = mk.getElement(); if (el && el.firstElementChild) { el.firstElementChild.classList.toggle('found', !!found[m.id]); el.firstElementChild.classList.toggle('noted', !!notes[m.id]); }
         });
         var n = data.markers.filter(function (m) { return found[m.id]; }).length;
-        $('.nlm-progress i').style.width = (100 * n / data.markers.length) + '%';
-        $('.nlm-progress span').textContent = n + ' of ' + data.markers.length + ' landmarks scanned';
-        renderList(); renderRoute(); renderCats(); renderNotes(); cull();
+        var onCards = !panes.cards.hidden && cards.length, cn = onCards ? cards.filter(isFound).length : 0;
+        $('.nlm-progress i').style.width = (onCards ? 100 * cn / cards.length : 100 * n / data.markers.length) + '%';
+        $('.nlm-progress span').textContent = onCards ? cn + ' of ' + cards.length + ' cards found' : n + ' of ' + data.markers.length + ' landmarks scanned';
+        renderList(); renderRoute(); renderCats(); renderCards(); renderNotes(); cull();
       }
 
       // checklist, grouped by region, in-game order inside each group
@@ -225,7 +229,7 @@
         var ms = route.map(function (id) { return byId[id]; });
         var path = [], total = 0;
         for (var li = 1; li < ms.length; li++) { path = path.concat(leg(ms[li - 1], ms[li])); total += d(ms[li - 1], ms[li]); }
-        line.setLatLngs(ms.length > 1 ? path : []);
+        line.setLatLngs(ms.length > 1 && !cardSet ? path : []);
         var badge = root.querySelector('.nlm-badge'); badge.hidden = !ms.length; badge.textContent = ms.length;
         var left = data.markers.filter(function (m) { return !found[m.id] && visible(m); });
         var opts = data.markers.map(function (m) { return '<option value="' + esc(m.id) + '">' + m.n + '. ' + esc(m.name) + '</option>'; }).join('');
@@ -254,9 +258,11 @@
 
       // tabs, menu, search, deep links
       function showTab(t) {
+        if (t !== 'cards' && cardSet) { cardSet = null; line2.setLatLngs([]); }
         Array.prototype.forEach.call(root.querySelectorAll('.nlm-tabs button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === t); });
         Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== t; });
         if (t === 'route') loadRoads().then(renderRoute);
+        refresh();
         if (side.classList.contains('closed')) toggleSide(false);
       }
       $('.nlm-tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
@@ -279,7 +285,7 @@
       }
       function focusId(id, closeSide) {
         var m = byId[id]; if (!m) return;
-        state.lmOn = true; catOn.waink_landmarks = true; state.regions[m.region] = true; if (state.irlOnly && !m.irl) state.irlOnly = false; if (state.hideFound && found[id]) state.hideFound = false;
+        if (cardSet) { cardSet = null; line2.setLatLngs([]); } state.lmOn = true; catOn.waink_landmarks = true; state.regions[m.region] = true; if (state.irlOnly && !m.irl) state.irlOnly = false; if (state.hideFound && found[id]) state.hideFound = false;
         refresh(); renderMore();
         if (closeSide && narrow && narrow.matches) toggleSide(true);
         var mk = layers[id];
@@ -289,10 +295,10 @@
       input.addEventListener('input', function () {
         var q = input.value.trim().toLowerCase(); if (!q) { results.hidden = true; return; }
         var hits = data.markers.filter(function (m) { return (m.n + ' ' + m.name + ' ' + m.place + ' ' + m.region + ' ' + (m.irl || '') + ' ' + (notes[m.id] || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
-        var more = mks.filter(function (m) { return (m.name + ' ' + m.cat.label + ' ' + (notes[m.id] || '')).toLowerCase().indexOf(q) >= 0; });
+        var more = mks.filter(function (m) { return (m.name + ' ' + m.cat.label + ' ' + (m.set ? m.set.name : '') + ' ' + (notes[m.id] || '')).toLowerCase().indexOf(q) >= 0; });
         results.hidden = false;
         results.innerHTML = (hits.length || more.length) ? hits.map(function (m) { return '<li><button type="button" data-id="' + esc(m.id) + '"><span class="no">' + m.n + '</span>' + esc(m.name) + '<em>' + esc(m.place) + '</em></button></li>'; }).join('') +
-          more.slice(0, 12 - hits.length).map(function (m) { return '<li><button type="button" data-id="' + esc(m.id) + '"><span class="ic">' + NLM_ICONS.svg(m.cat.id, m.cat.group, 20) + '</span>' + esc(m.name) + '<em>' + esc(m.cat.label) + '</em></button></li>'; }).join('') +
+          more.slice(0, 12 - hits.length).map(function (m) { return '<li><button type="button" data-id="' + esc(m.id) + '"><span class="ic">' + NLM_ICONS.svg(m.cat.id, m.cat.group, 20) + '</span>' + esc(m.name) + '<em>' + esc(m.set ? m.set.name : m.cat.label) + '</em></button></li>'; }).join('') +
           (more.length > 12 - hits.length ? '<li class="none">' + (more.length - (12 - hits.length)) + ' more, keep typing to narrow it down</li>' : '') : '<li class="none">Nothing on the map matches that.</li>';
       });
       results.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; results.hidden = true; input.value = ''; if (mkById[b.dataset.id]) focusMk(b.dataset.id, true); else focusId(b.dataset.id, true); });
@@ -307,7 +313,7 @@
         if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.08), { animate: false, maxZoom: 4 });
       }
       function c0(cs, id) { return cs.some(function (c) { return c.id === id; }); }
-      function fromHash(h) { h = decodeURIComponent((h || '').replace(/^#/, '')); if (/^show=[a-z0-9_,]+$/.test(h)) { var ids = h.slice(5).split(','); setTimeout(function () { showCats(ids); }, 250); return; } if (byId[h]) setTimeout(function () { focusId(h); }, 250); else if (mkById[h]) setTimeout(function () { focusMk(h); }, 250); }
+      function fromHash(h) { h = decodeURIComponent((h || '').replace(/^#/, '')); var sm = /^set=([a-z0-9-]*)$/.exec(h); if (sm) { setTimeout(function () { showTab('cards'); if (SETS.some(function (x) { return x.id === sm[1]; })) openSet(sm[1]); else if (narrow && narrow.matches) toggleSide(false); }, 250); return; } if (/^show=[a-z0-9_,]+$/.test(h)) { var ids = h.slice(5).split(','); setTimeout(function () { showCats(ids); }, 250); return; } if (byId[h]) setTimeout(function () { focusId(h); }, 250); else if (mkById[h]) setTimeout(function () { focusMk(h); }, 250); }
       window.addEventListener('hashchange', function () { fromHash(location.hash); });
       window.addEventListener('message', function (e) {
         if (!e.data || typeof e.data !== 'object') return;
@@ -321,15 +327,16 @@
       var catStore = store('nlm-cats-' + data.map, null), catOn = catStore.get();
       if (!catOn) { catOn = {}; X.cats.forEach(function (c) { catOn[c.id] = ['bus', 'atms', 'towables', 'chargers', 'street_food', 'encounters'].indexOf(c.id) < 0; }); }
       catOn.waink_landmarks = catOn.waink_landmarks !== false; state.lmOn = catOn.waink_landmarks;
-      var mks = X.markers.map(function (a) { var c = X.cats[a[0]]; return { id: c.id + '-' + Math.round(a[1] * 10) + '-' + Math.round(a[2] * 10), cat: c, pos: [a[1], a[2]], name: a[3], k: a[4] || 2, c: a[5] || 1 }; });
+      var mks = X.markers.map(function (a) { var c = X.cats[a[0]]; return { id: c.id + '-' + Math.round(a[1] * 10) + '-' + Math.round(a[2] * 10), cat: c, pos: [a[1], a[2]], name: a[3], k: a[4] || 2, c: a[5] || 1, set: a[6] == null ? null : (X.sets || [])[a[6]] }; });
       var mkById = {}; mks.forEach(function (m) { mkById[m.id] = m; });
+      SETS = X.sets || []; cards = mks.filter(function (m) { return m.set; });
       var GROUPS = []; X.cats.forEach(function (c) { if (c.n && GROUPS.indexOf(c.group) < 0) GROUPS.push(c.group); });
       var mgroup = L.layerGroup().addTo(map), made = {};
       function iconFor(m) { return L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12], html: '<div class="nlm-blip' + (found[m.id] ? ' found' : '') + (notes[m.id] ? ' noted' : '') + '" style="background-image:url(\'' + NLM_ICONS.url(m.cat.id, m.cat.group) + '\')"></div>' }); }
       function mpop(m) {
         var a = areaOf(m.pos);
-        return '<div class="nlm-pop"><h3>' + esc(m.name) + '</h3><div class="cat">' + esc(m.cat.label) + (a ? ' · near ' + esc(a) : '') + '</div>' + noteBlock(m.id) +
-          (editing[m.id] ? '' : '<div class="nlm-actions"><button class="nlm-btn" data-act="found" type="button">' + (found[m.id] ? '✓ Done' : 'Mark as done') + '</button>' + noteBtn(m.id) + '<button class="nlm-btn" data-act="link" type="button">Copy link</button></div>') + '</div>';
+        return '<div class="nlm-pop"><h3>' + esc(m.name) + '</h3><div class="cat">' + (m.set ? esc(m.set.name) + ' card' : esc(m.cat.label)) + (a ? ' · near ' + esc(a) : '') + '</div>' + noteBlock(m.id) +
+          (editing[m.id] ? '' : '<div class="nlm-actions"><button class="nlm-btn" data-act="found" type="button">' + (found[m.id] ? '✓ Done' : 'Mark as done') + '</button>' + (m.set && !(cardSet && cardSet.id === m.set.id) ? '<button class="nlm-btn" data-act="set" type="button">Open this set</button>' : '') + noteBtn(m.id) + '<button class="nlm-btn" data-act="link" type="button">Copy link</button></div>') + '</div>';
       }
       function mwire(m, mk) {
         var el = mk.getPopup().getElement(); if (!el) return;
@@ -338,7 +345,8 @@
           e.stopPropagation();
           var rerender = function () { setTimeout(function () { if (mk.isPopupOpen()) { mk.setPopupContent(mpop(m)); mwire(m, mk); focusNote(mk); } }, 0); };
           if (noteAct(m.id, b.dataset.act, el)) { mk.setIcon(iconFor(m)); renderNotes(); rerender(); return; }
-          if (b.dataset.act === 'found') { if (found[m.id]) delete found[m.id]; else found[m.id] = 1; foundStore.set(found); mk.setIcon(iconFor(m)); renderCats(); rerender(); }
+          if (b.dataset.act === 'found') { if (found[m.id]) delete found[m.id]; else found[m.id] = 1; foundStore.set(found); mk.setIcon(iconFor(m)); if (m.set) refresh(); else renderCats(); rerender(); }
+          if (b.dataset.act === 'set') { mk.closePopup(); showTab('cards'); openSet(m.set.id); }
           if (b.dataset.act === 'link') copy((root.getAttribute('data-share') || location.href.split('#')[0]) + '#' + m.id, b);
         };
       }
@@ -359,8 +367,9 @@
       function cull() {
         var bb = map.getBounds().pad(0.3), z = map.getZoom(), keep = {};
         X.cats.forEach(function (c) {
-          if (!catOn[c.id] || z < minZ(c)) return;
+          if (cardSet ? c.id !== 'cards' : !catOn[c.id] || z < minZ(c)) return;
           (byCat[c.id] || []).forEach(function (m) {
+          if (cardSet && m.set !== cardSet) return;
           if ((state.hideFound && found[m.id]) || !bb.contains(ll(m))) return;
           keep[m.id] = 1; var mk = made[m.id];
             if (!mk) {
@@ -402,11 +411,121 @@
       });
       function focusMk(id, closeSide) {
         var m = mkById[id]; if (!m) return;
+        if (cardSet && m.set !== cardSet) { cardSet = null; line2.setLatLngs([]); refresh(); }
         catOn[m.cat.id] = true; catStore.set(catOn); if (state.hideFound && found[id]) state.hideFound = false;
         if (closeSide && narrow && narrow.matches) toggleSide(true);
         map.flyTo(ll(m), Math.max(map.getZoom(), 3), { duration: reduced ? 0 : 0.6 });
         map.once('moveend', function () { cull(); renderCats(); if (made[id]) made[id].openPopup(); });
       }
+
+      // card sets: pick one, tick cards off, and get the shortest drive through the ones that are left.
+      // cards/<set>.json holds road distances and paths between every pair of cards in that set.
+      var tripStore = store('nlm-cardtrips-' + data.map, {}), trips = tripStore.get(), setRoads = {};
+      function ofSet(x) { return cards.filter(function (m) { return m.set === x; }); }
+      function loadSet(id) {
+        if (setRoads[id]) return Promise.resolve(setRoads[id]);
+        return fetch(base + 'cards/' + id + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); })
+          .then(function (j) { j.ix = {}; j.ids.forEach(function (c, i) { j.ix[c] = i; }); j.sea = {}; j.boat.forEach(function (p) { j.sea[p[0] + '-' + p[1]] = 1; }); return (setRoads[id] = j); });
+      }
+      function pairKey(j, a, b) { var x = j.ix[a], y = j.ix[b]; return Math.min(x, y) + '-' + Math.max(x, y); }
+      function pairPath(j, a, b) {
+        var f = j.paths[pairKey(j, a, b)] || [], pts = [];
+        for (var i = 0; i < f.length; i += 2) pts.push(L.latLng(-f[i + 1], f[i]));
+        if (j.ix[a] > j.ix[b]) pts.reverse();
+        return [ll(mkById[a])].concat(pts, [ll(mkById[b])]);
+      }
+      function shortest(j, ids, start) {
+        var n = ids.length, D = ids.map(function (a) { return ids.map(function (b) { return j.m[j.ix[a]][j.ix[b]]; }); });
+        function len(t) { for (var s = 0, i = 1; i < n; i++) s += D[t[i - 1]][t[i]]; return s; }
+        function from(s) {
+          var left = [], t = [s], i, k, l; for (i = 0; i < n; i++) if (i !== s) left.push(i);
+          while (left.length) { var c = t[t.length - 1], b = 0; for (i = 1; i < left.length; i++) if (D[c][left[i]] < D[c][left[b]]) b = i; t.push(left.splice(b, 1)[0]); }
+          for (var better = true, guard = 0; better && guard < 60; guard++) {
+            better = false;
+            for (i = 1; i < n; i++) for (k = i; k < n; k++) { // turn a stretch around
+              var o = D[t[i - 1]][t[i]] + (k + 1 < n ? D[t[k]][t[k + 1]] : 0), w = D[t[i - 1]][t[k]] + (k + 1 < n ? D[t[i]][t[k + 1]] : 0);
+              if (w < o - 0.01) { t = t.slice(0, i).concat(t.slice(i, k + 1).reverse(), t.slice(k + 1)); better = true; }
+            }
+            for (l = 1; l <= 3; l++) for (i = 1; i + l <= n; i++) { // move up to three stops somewhere else
+              var seg = t.slice(i, i + l), rest = t.slice(0, i).concat(t.slice(i + l)), was = len(t);
+              for (k = 1; k <= rest.length; k++) { var u = rest.slice(0, k).concat(seg, rest.slice(k)); if (len(u) < was - 0.01) { t = u; was = len(u); better = true; } }
+            }
+          }
+          return t;
+        }
+        var best = null, bl = 1e12;
+        (start && ids.indexOf(start) >= 0 ? [ids.indexOf(start)] : ids.map(function (a, i) { return i; })).forEach(function (s) { var t = from(s), q = len(t); if (q < bl) { bl = q; best = t; } });
+        return best.map(function (i) { return ids[i]; });
+      }
+      function openSet(id) {
+        var x = SETS.filter(function (y) { return y.id === id; })[0]; if (!x) return;
+        cardSet = x; map.closePopup(); refresh(); panes.cards.scrollIntoView && side.scrollTo(0, 0);
+        map.fitBounds(L.latLngBounds(ofSet(x).map(ll)).pad(0.08), { animate: false, maxZoom: 4 });
+        try { history.replaceState(null, '', '#set=' + id); } catch (e) {}
+        try { if (window.parent !== window) window.parent.postMessage({ type: 'nlm-map', id: 'set=' + id }, '*'); } catch (e) {}
+        if (trips[id]) loadSet(id).then(renderCards, function () {});
+      }
+      function renderCards() {
+        if (panes.cards.hidden) return;
+        if (!SETS.length) { panes.cards.innerHTML = '<p class="nlm-help">The cards could not load. Try a refresh.</p>'; return; }
+        if (!cardSet) {
+          line2.setLatLngs([]);
+          var full = 0, rows = SETS.map(function (x, i) { var l = ofSet(x), f = l.filter(isFound).length; if (f === l.length) full++; return { x: x, n: l.length, f: f, left: l.length - f, i: i }; })
+            .sort(function (a, b) { return (a.left ? 0 : 1) - (b.left ? 0 : 1) || a.left - b.left || a.i - b.i; });
+          panes.cards.innerHTML = '<p class="nlm-help"><b>' + full + ' of ' + SETS.length + ' sets finished.</b> You need 15 for 100%, so you can skip any three. The sets with the fewest cards left come first.</p>' +
+            '<div class="nlm-sets">' + rows.map(function (r) {
+              return '<button type="button" class="nlm-set' + (r.left ? '' : ' done') + '" data-set="' + esc(r.x.id) + '"><span class="l">' + esc(r.x.name) + '</span><span class="n">' + (r.left ? r.f + '/' + r.n : '✓ ' + r.n + '/' + r.n) + '</span><i class="nlm-bar"><i style="width:' + (100 * r.f / r.n) + '%"></i></i></button>';
+            }).join('') + '</div>';
+          return;
+        }
+        var x = cardSet, all = ofSet(x), left = all.filter(function (m) { return !isFound(m); }), j = setRoads[x.id];
+        var trip = j && trips[x.id] ? trips[x.id].filter(function (c) { return c in j.ix && mkById[c] && !found[c]; }) : null;
+        // a card that was unticked after planning goes back in at the end
+        if (trip) left.forEach(function (m) { if (trip.indexOf(m.id) < 0) trip.push(m.id); });
+        var total = 0, sea = 0, path = [], legs = {};
+        if (trip) for (var i = 1; i < trip.length; i++) {
+          var q = j.m[j.ix[trip[i - 1]]][j.ix[trip[i]]], wet = j.sea[pairKey(j, trip[i - 1], trip[i])]; total += q; if (wet) sea++;
+          legs[trip[i]] = km(q) + (wet ? ' by boat' : ''); path = path.concat(pairPath(j, trip[i - 1], trip[i]));
+        }
+        line2.setLatLngs(path);
+        var keepStart = panes.cards.querySelector('[data-cstart]'), sv = keepStart ? keepStart.value : '';
+        var row = function (m, no) {
+          var a = areaOf(m.pos);
+          return '<li class="' + (found[m.id] ? 'done' : '') + '"><label><input type="checkbox" data-card="' + esc(m.id) + '"' + (found[m.id] ? ' checked' : '') + ' aria-label="Found ' + esc(m.name) + '">' + (no ? '<span class="no">' + no + '</span>' : '') + '</label>' +
+            '<button type="button" data-go="' + esc(m.id) + '">' + esc(m.name) + '<em>' + (a ? 'Near ' + esc(a) : 'Away from any town') + (legs[m.id] ? ' · ' + legs[m.id] : '') + '</em></button></li>';
+        };
+        var got = all.filter(isFound);
+        panes.cards.innerHTML = '<div class="nlm-row"><button class="nlm-btn" type="button" data-sets>← All sets</button><button class="nlm-btn" type="button" data-setlink>Copy link</button></div>' +
+          '<div class="nlm-sethead"><b>' + esc(x.name) + '</b><span>' + got.length + ' of ' + all.length + ' found</span></div>' +
+          (left.length > 1 ? '<label class="nlm-sel"><span>Start at</span><select data-cstart><option value="">Wherever makes it shortest</option>' + left.map(function (m) { var a = areaOf(m.pos); return '<option value="' + esc(m.id) + '">' + esc(m.name) + (a ? ', near ' + esc(a) : '') + '</option>'; }).join('') + '</select></label>' +
+            '<div class="nlm-row"><button class="nlm-btn on" type="button" data-drive>' + (trip ? 'Plan it again' : 'Plan the drive to ' + left.length + ' cards') + '</button>' + (trip ? '<button class="nlm-btn" type="button" data-nodrive>Clear the drive</button>' : '') + '</div>' : '') +
+          (trip && trip.length > 1 ? '<p class="nlm-total">About <b>' + km(total) + '</b> for ' + trip.length + ' cards' + (sea ? ', with ' + sea + (sea === 1 ? ' leg' : ' legs') + ' by boat' : '') + '</p>' : '') +
+          (left.length ? '<ul class="nlm-check nlm-cardlist">' + (trip ? trip.map(function (c, n) { return row(mkById[c], n + 1); }) : left.map(function (m) { return row(m); })).join('') + '</ul>' : '<p class="nlm-total"><b>That\'s the whole set.</b></p>') +
+          (got.length ? '<p class="nlm-help">Found</p><ul class="nlm-check nlm-cardlist">' + got.map(function (m) { return row(m); }).join('') + '</ul>' : '');
+        var sel = panes.cards.querySelector('[data-cstart]'); if (sel && sv && left.some(function (m) { return m.id === sv; })) sel.value = sv;
+      }
+      panes.cards.addEventListener('change', function (e) {
+        var c = e.target.closest('[data-card]'); if (!c) return; var id = c.dataset.card;
+        if (found[id]) delete found[id]; else found[id] = 1; foundStore.set(found);
+        if (made[id]) made[id].setIcon(iconFor(mkById[id])); refresh();
+      });
+      panes.cards.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.set) return openSet(b.dataset.set);
+        if (b.dataset.go) return focusMk(b.dataset.go, true);
+        if (b.hasAttribute('data-sets')) { cardSet = null; map.closePopup(); refresh(); return; }
+        if (b.hasAttribute('data-setlink')) return copy((root.getAttribute('data-share') || location.href.split('#')[0]) + '#set=' + cardSet.id, b);
+        if (b.hasAttribute('data-nodrive')) { delete trips[cardSet.id]; tripStore.set(trips); renderCards(); return; }
+        if (b.hasAttribute('data-drive')) {
+          var x = cardSet, start = panes.cards.querySelector('[data-cstart]').value;
+          b.disabled = true; b.textContent = 'Planning…';
+          loadSet(x.id).then(function (j) {
+            trips[x.id] = shortest(j, ofSet(x).filter(function (m) { return !isFound(m); }).map(function (m) { return m.id; }), start); tripStore.set(trips);
+            if (cardSet !== x) return; renderCards();
+            if (line2.getLatLngs().length) map.flyToBounds(line2.getBounds().pad(0.12), { duration: reduced ? 0 : 0.6 });
+          }).catch(function () { b.disabled = false; b.textContent = 'That did not load, try again'; });
+        }
+      });
       renderMore(); refresh(); fromHash(location.hash);
       if (route.length) loadRoads().then(renderRoute);
       try { if (window.parent !== window) window.parent.postMessage({ type: 'nlm-map-ready' }, '*'); } catch (e) {}
