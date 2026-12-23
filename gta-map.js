@@ -313,7 +313,7 @@
         if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.08), { animate: false, maxZoom: 4 });
       }
       function c0(cs, id) { return cs.some(function (c) { return c.id === id; }); }
-      function fromHash(h) { h = decodeURIComponent((h || '').replace(/^#/, '')); var sm = /^set=([a-z0-9-]*)$/.exec(h); if (sm) { setTimeout(function () { showTab('cards'); if (SETS.some(function (x) { return x.id === sm[1]; })) openSet(sm[1]); else if (narrow && narrow.matches) toggleSide(false); }, 250); return; } if (/^show=[a-z0-9_,]+$/.test(h)) { var ids = h.slice(5).split(','); setTimeout(function () { showCats(ids); }, 250); return; } if (byId[h]) setTimeout(function () { focusId(h); }, 250); else if (mkById[h]) setTimeout(function () { focusMk(h); }, 250); }
+      function fromHash(h) { h = decodeURIComponent((h || '').replace(/^#/, '')); var sm = /^set=([a-z0-9-]*)$/.exec(h); if (sm) { setTimeout(function () { showTab('cards'); if (SETS.some(function (x) { return x.id === sm[1]; })) openSet(sm[1]); else { cardSet = null; map.closePopup(); refresh(); if (narrow && narrow.matches) toggleSide(false); } }, 250); return; } if (/^show=[a-z0-9_,]+$/.test(h)) { var ids = h.slice(5).split(','); setTimeout(function () { showCats(ids); }, 250); return; } if (byId[h]) setTimeout(function () { focusId(h); }, 250); else if (mkById[h]) setTimeout(function () { focusMk(h); }, 250); }
       window.addEventListener('hashchange', function () { fromHash(location.hash); });
       window.addEventListener('message', function (e) {
         if (!e.data || typeof e.data !== 'object') return;
